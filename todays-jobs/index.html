@@ -854,6 +854,7 @@
           <li>カレンダーの予定は<b>読み取るだけ</b>です。アプリで削除・編集しても、カレンダー側は変わりません。</li>
           <li>予定が出ないときは、スマホのカレンダーアプリで、そのアカウントが同期されているか確認してください。他社のカレンダーも、スマホに同期できれば同じように選べます。</li>
           <li><b>機種変更したあと</b>「カレンダーが見つかりません」と出るときは、Googleアカウントの「カレンダーの同期」がオフのことが多いです。表示される「同期の設定を開く」から「Googleカレンダー」をオンにして「今すぐ同期」、Googleカレンダーアプリを一度開いてから、このアプリに戻ってください（自動でもう一度探します）。</li>
+          <li>「読み込み」で予定が0件だったときは、探したカレンダーと、前後2週間で予定のある日を表示します。ほかの日に予定があれば、予定が入っているカレンダーにチェックが付いているかを確認してください。どの日にも無ければ、まだスマホに同期されていません。</li>
           <li>バックアップから復元したときなど、前のスマホで選んだカレンダーが見つからない場合は、同じ名前のカレンダーを自動で選び直します。</li>
         </ul>
       </details>
@@ -2464,6 +2465,38 @@
     return new Set([...box.querySelectorAll('input:checked')].map(i => Number(i.value)));
   }
 
+  // 予定が0件だったとき、原因の切り分け材料を見せる（探したカレンダー／前後2週間で予定のある日）
+  async function explainNoEvents() {
+    let cals = [], near = [];
+    try {
+      const all = JSON.parse(await nativeCall('listCalendars'));
+      const chosen = settings.deviceCalendarsChosen ? new Set(settings.deviceCalendars.map(String)) : null;
+      cals = all.filter(c => !chosen || chosen.has(String(c.id)));
+      const ids = JSON.stringify(cals.map(c => c.id));
+      const base = parseYmd(current);
+      for (let d = -14; d <= 14; d++) {
+        if (d === 0) continue;
+        const dt = new Date(base); dt.setDate(dt.getDate() + d);
+        const ymd = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        const n = JSON.parse(await nativeCall('queryEvents', ymd, ids)).length;
+        if (n) near.push(`${dt.getMonth() + 1}/${dt.getDate()}（${n}件）`);
+        if (near.length >= 6) break;
+      }
+    } catch {}
+    const calText = cals.length ? cals.map(c => `${esc(c.name || '')}${c.account && c.account !== c.name ? `（${esc(c.account)}）` : ''}`).join('<br>') : '（選ばれているカレンダーがありません）';
+    const choice = await askDialog({
+      title: `${fmtDateLabel(current)}の予定は0件でした`,
+      body: `<p>このスマホのカレンダーから探した結果、この日の予定がありませんでした。</p>
+        <p><b>探したカレンダー（${cals.length}件）</b><br><small>${calText}</small></p>
+        <p><b>前後2週間で予定がある日</b><br><small>${near.length ? near.join('、') : '見つかりませんでした'}</small></p>
+        <p class="help" style="margin:0;">${near.length
+          ? 'ほかの日には予定があるので、読み込みは動いています。この日の予定が、選んだカレンダーに入っているか確認してください（設定の「カレンダー連携」で、予定が入っているカレンダーにチェックを付けます）。キーワードや「終日を除外」で除かれたものは、別のメッセージが出ます。'
+          : 'どの日にも予定が見つかりません。機種変更の直後は、Googleカレンダーがまだスマホに同期されていないことがあります。「同期の設定」でGoogleカレンダーの同期をオンにし、Googleカレンダーアプリで予定が表示されるのを待ってから、もう一度お試しください。'}</p>`,
+      buttons: [{ label: 'カレンダー連携の設定を開く', value: 'settings', kind: 'primary' }, { label: '閉じる', value: null, kind: 'ghost' }],
+    });
+    if (choice === 'settings') openSettings();
+  }
+
   let syncing = false;
   async function sync() {
     if (syncing) return;
@@ -2493,6 +2526,7 @@
     syncing = true; setSyncBusy(true);
     try {
       const items = await fetchDeviceEvents();
+      if (!items.length) { await explainNoEvents(); return; }
       let toImport = items;
       if (settings.askEvents !== false) {
         const cands = eventCandidates(items, mode);
