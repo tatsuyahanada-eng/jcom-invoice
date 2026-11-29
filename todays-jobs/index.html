@@ -585,6 +585,9 @@
     .rp-chev svg { width: 18px; height: 18px; }
     .rp-card.open .rp-chev { transform: rotate(180deg); }
     .rp-body { margin-top: 6px; border-top: 1px solid var(--line); }
+    .dlg-checks { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .dlg-check { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-weight: 700; }
+    .dlg-check input { width: 22px; height: 22px; accent-color: #FFCC33; flex: none; }
     .rp-row { padding: 8px 0; }
     .rp-row + .rp-row { border-top: 1px dashed var(--line); }
     .rp-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
@@ -861,8 +864,8 @@
           <li>「直前電話」「直前Mail」をオンにすると、その案件のカードに赤い印が出ます。上の赤いバナーは、その案件が<b>次の訪問</b>になったときだけ出ます。「通話済」「Mail送信」を記録すると完了、案件が「完了」になると印は消えます。</li>
           <li>「直前Mail」をオンにすると、その下に「メールのひな形を開く」ボタンが出ます。トップに戻らずに、メールの定型文を開けます。メールを作ったら「Mail送信を記録して案件に戻る」を押すと、記録して案件の画面に戻ります。{時間1}{時間2}には、その案件の開始・終了の時刻が入ります。</li>
           <li>「フォーム報告」をオンにすると、設定の「連携アプリ」に登録したURLから開くフォームを選んで、「フォームを開く」で開けます。報告を終えたら「フォーム報告済」を押すと完了です（赤い印が消えます）。</li>
-          <li>「開始・終了の連絡」では、案件ごとに開始と終了をそれぞれ「なし／電話／Mail／フォーム」から選べます。電話は電話先を入れて発信（前回の番号を覚えます）、Mailは定型文、フォームは「連携アプリ」のURLを開きます。連絡したら「連絡をした」を押すと時刻つきで記録され、カードに「開始電話 済」などが出ます。終了の連絡が残ったまま「完了」にすると、お知らせが出ます。この枠は住所の下にあり、見出しをタップすると開閉します（閉じていても、選んだ方法と済みかどうかが見出しに出ます）。</li>
-          <li>フォーム報告が必要な案件（「フォーム報告」がオン、または終了の連絡がフォーム）で「完了」を押すと、「フォーム報告はお済みですか？」と確認が出ます。「済んだ」を選ぶとフォーム報告済として記録して完了に、「まだ」なら完了になりません。</li>
+          <li>「開始・終了の連絡」では、案件ごとに開始と終了をそれぞれ「なし／電話／Mail／フォーム」から選べます。電話は電話先を入れて発信（前回の番号を覚えます）、Mailは定型文、フォームは「連携アプリ」のURLを開きます。連絡したら「連絡をした」を押すと時刻つきで記録され、カードに「開始電話 済」などが出ます。終了の連絡が残ったまま「完了」にすると、お知らせが出ます。この枠は住所の下にあり、見出しをタップすると開閉します（連絡方法を指定した案件では開いた状態で表示。閉じていても、選んだ方法と済みかどうかが見出しに出ます）。</li>
+          <li>まだ記録していない開始・終了の連絡やフォーム報告がある案件で「完了」を押すと、「連絡・報告の確認」が出ます。済んだものにチェックを入れて「記録して完了」を押すと、時刻つきで記録して完了に、「まだ」なら完了になりません。</li>
           <li>詳細画面の住所の文字をタップすると、住所をコピーできます（「住所コピー」ボタンと同じ）。</li>
           <li>本文やメモの中の電話番号は、タップすると電話アプリが開きます。</li>
         </ul>
@@ -1482,7 +1485,7 @@
   }
 
   function openDetail(id) {
-    if (openId !== id) rpOpen = false;
+    if (openId !== id) rpOpenSel = null;
     openId = id;
     renderDetail();
     openSheet('#detailSheet');
@@ -1503,14 +1506,14 @@
     if (!REPORT_WAY[r.end]) r.end = 'none';
     return r;
   }
-  let rpOpen = false; // 「開始・終了の連絡」の枠を開いているか（詳細を開くたびに閉じた状態から）
+  // 「開始・終了の連絡」の枠の開閉。連絡方法を指定している案件は開いた状態、なしなら閉じた状態から（見出しタップで手動切替）
+  let rpOpenSel = null;
+  const rpIsOpen = (j) => rpOpenSel !== null ? rpOpenSel : (() => { const r = jobReportOf(j); return r.start !== 'none' || r.end !== 'none'; })();
   function reportSummary(j) {
     const r = jobReportOf(j);
     if (r.start === 'none' && r.end === 'none') return '<span class="muted">指定なし</span>';
     return ['start', 'end'].filter(k => r[k] !== 'none').map(k => `<span class="${r[k + 'At'] ? 'ok' : 'warn'}">${REPORT_KIND[k]}:${REPORT_WAY[r[k]]}${r[k + 'At'] ? '✓' : ''}</span>`).join(' ');
   }
-  // 完了にする前に確認する「フォーム報告」（フォーム報告がオン、または終了の連絡がフォームで、まだ済んでいない）
-  const formReportPending = (j) => { const r = jobReportOf(j); return (j.needForm && !formDone(j)) || (r.end === 'form' && !r.endAt); };
   const reportPending = (j) => { const r = jobReportOf(j); return ['start', 'end'].filter(k => r[k] !== 'none' && !r[k + 'At']); };
   function reportChipsHtml(j) {
     const r = jobReportOf(j);
@@ -1607,11 +1610,11 @@
         </div>
       </div>
 
-      <div class="card rp-card${rpOpen ? ' open' : ''}" id="reportCard">
-        <button class="rp-toggle" type="button" data-rp-toggle="1" aria-expanded="${rpOpen}">
+      <div class="card rp-card${rpIsOpen(j) ? ' open' : ''}" id="reportCard">
+        <button class="rp-toggle" type="button" data-rp-toggle="1" aria-expanded="${rpIsOpen(j)}">
           ${icon('phone')}<b>開始・終了の連絡</b><span class="rp-sum">${reportSummary(j)}</span><span class="rp-chev">${icon('down')}</span>
         </button>
-        ${rpOpen ? `<div class="rp-body">
+        ${rpIsOpen(j) ? `<div class="rp-body">
         ${reportRowHtml(j, 'start')}
         ${reportRowHtml(j, 'end')}
         </div>` : ''}
@@ -1785,22 +1788,34 @@
   });
   $('#dBody').addEventListener('click', async (e) => {
     const j = findJob(openId); if (!j) return;
-    if (e.target.closest('[data-rp-toggle]')) { rpOpen = !rpOpen; renderDetail(); return; }
+    if (e.target.closest('[data-rp-toggle]')) { rpOpenSel = !rpIsOpen(j); renderDetail(); return; }
     const segBtn = e.target.closest('.seg button');
     if (segBtn) {
       const group = segBtn.parentElement.dataset.group;
       const val = segBtn.dataset.val;
-      if (group === 'work' && val === 'done' && j.work !== 'done' && formReportPending(j)) {
-        const ok = await askDialog({
-          title: 'フォーム報告の確認',
-          body: `<p>「${esc(j.title || '案件')}」は、フォーム報告が必要な案件です。</p><p><b>フォーム報告はお済みですか？</b></p>`,
-          buttons: [{ label: '済んだ（完了にする）', value: true, kind: 'primary' }, { label: 'まだ（完了にしない）', value: false, kind: 'ghost' }],
-        });
-        if (ok !== true) { toast('完了にしませんでした'); return; }
-        const now = new Date().toISOString();
-        if (j.needForm && !formDone(j)) { j.contact.log.push({ status: 'form', at: now }); j.contact.status = 'form'; }
-        const r = jobReportOf(j);
-        if (r.end === 'form' && !r.endAt) { j.report = r; j.report.endAt = now; }
+      if (group === 'work' && val === 'done' && j.work !== 'done') {
+        // 完了にする前に、未記録の開始・終了の連絡とフォーム報告を確認し、済んだものをその場で記録できる
+        const r0 = jobReportOf(j);
+        const items = reportPending(j).map(k => ({ id: k, label: `${REPORT_KIND[k]}の連絡（${REPORT_WAY[r0[k]]}）` }));
+        if (j.needForm && !formDone(j) && !items.some(x => x.id === 'end' && r0.end === 'form')) items.push({ id: 'form', label: 'フォーム報告' });
+        if (items.length) {
+          const chk = Object.fromEntries(items.map(x => [x.id, true]));
+          const p = askDialog({
+            title: '連絡・報告の確認',
+            body: `<p>「${esc(j.title || '案件')}」は、まだ記録されていない連絡・報告があります。済んだものにチェックを入れてください。</p>
+              <div class="dlg-checks">${items.map(x => `<label class="dlg-check"><input type="checkbox" data-ck="${x.id}" checked><span>${esc(x.label)}</span></label>`).join('')}</div>`,
+            buttons: [{ label: 'チェックしたものを記録して完了', value: true, kind: 'primary' }, { label: 'まだ（完了にしない）', value: false, kind: 'ghost' }],
+          });
+          $('#dlgBody').onchange = (ev) => { const c = ev.target.closest('[data-ck]'); if (c) chk[c.dataset.ck] = c.checked; };
+          const ok = await p;
+          $('#dlgBody').onchange = null;
+          if (ok !== true) { toast('完了にしませんでした'); return; }
+          const now = new Date().toISOString();
+          const r = jobReportOf(j);
+          ['start', 'end'].forEach(k => { if (chk[k]) { r[k + 'At'] = now; if (k === 'end' && r.end === 'form' && j.needForm && !formDone(j)) { j.contact.log.push({ status: 'form', at: now }); j.contact.status = 'form'; } } });
+          j.report = r;
+          if (chk.form) { j.contact.log.push({ status: 'form', at: now }); j.contact.status = 'form'; }
+        }
       }
       if (group === 'work') {
         const was = j.work; j.work = val;
