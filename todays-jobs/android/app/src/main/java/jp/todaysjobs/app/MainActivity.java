@@ -174,6 +174,29 @@ public class MainActivity extends Activity {
             deviceCall(callbackId, () -> doQueryEvents(date, idsJson));
         }
 
+        /** カレンダーが見つからないとき用：端末の「アカウントの同期」設定を開く（同期がオフだと端末のカレンダーに予定が入らない） */
+        @JavascriptInterface
+        public void openSyncSettings() {
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(android.provider.Settings.ACTION_SYNC_SETTINGS)); return; } catch (Exception ignored) { }
+                try { startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS)); } catch (Exception e) { toast("設定を開けませんでした"); }
+            });
+        }
+
+        /** Googleカレンダーアプリを開く（初回の同期を始めてもらうため）。無ければPlayストアのページ */
+        @JavascriptInterface
+        public void openCalendarApp() {
+            runOnUiThread(() -> {
+                Intent i = getPackageManager().getLaunchIntentForPackage("com.google.android.calendar");
+                try {
+                    if (i != null) { startActivity(i); return; }
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.google.android.calendar")));
+                } catch (Exception e) {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=com.google.android.calendar"))); } catch (Exception ignored) { toast("開けませんでした"); }
+                }
+            });
+        }
+
         /** 標準のカメラで写真を撮り、指定したファイル名（空ならTJ_日付_時刻）で端末のPictures/TodaysJobsに保存する */
         @JavascriptInterface
         public void takePhoto(final String callbackId, final String name) {

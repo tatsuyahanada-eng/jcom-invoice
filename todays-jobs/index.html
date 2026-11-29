@@ -589,6 +589,9 @@
     .dlg-check { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-weight: 700; }
     .dlg-check input { width: 22px; height: 22px; accent-color: #FFCC33; flex: none; }
     .bk-list { margin: 8px 0; padding-left: 20px; line-height: 1.7; }
+    .cal-empty { border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; }
+    .cal-steps { margin: 6px 0 10px; padding-left: 20px; line-height: 1.7; }
+    .cal-empty-btns { display: flex; flex-wrap: wrap; gap: 8px; }
     .rp-row { padding: 8px 0; }
     .rp-row + .rp-row { border-top: 1px dashed var(--line); }
     .rp-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
@@ -850,6 +853,8 @@
           <li>取り込み済みの日は、「上書き取り込み」（入力内容は消えます）か「更新のみ」（入力内容は残して、追加・変更だけ反映）を選びます。</li>
           <li>カレンダーの予定は<b>読み取るだけ</b>です。アプリで削除・編集しても、カレンダー側は変わりません。</li>
           <li>予定が出ないときは、スマホのカレンダーアプリで、そのアカウントが同期されているか確認してください。他社のカレンダーも、スマホに同期できれば同じように選べます。</li>
+          <li><b>機種変更したあと</b>「カレンダーが見つかりません」と出るときは、Googleアカウントの「カレンダーの同期」がオフのことが多いです。表示される「同期の設定を開く」から「Googleカレンダー」をオンにして「今すぐ同期」、Googleカレンダーアプリを一度開いてから、このアプリに戻ってください（自動でもう一度探します）。</li>
+          <li>バックアップから復元したときなど、前のスマホで選んだカレンダーが見つからない場合は、同じ名前のカレンダーを自動で選び直します。</li>
         </ul>
       </details>
       <details><summary>案件の操作</summary>
@@ -2352,6 +2357,9 @@
     if (settings.deviceCalendarsChosen && !settings.deviceCalendars.length) {
       throw new Error('取り込むカレンダーが選択されていません。設定の「カレンダー連携」で選んでください');
     }
+    if (settings.deviceCalendarsChosen) { // 機種変更・復元でカレンダーのIDが変わっていたら、名前で選び直す
+      try { remapCalIds(JSON.parse(await nativeCall('listCalendars')).map(c => ({ id: c.id, name: c.name, account: c.account, visible: c.visible }))); } catch {}
+    }
     const raw = await nativeCall('queryEvents', current, JSON.stringify(settings.deviceCalendarsChosen ? settings.deviceCalendars : []));
     const all = JSON.parse(raw);
     lastFetchSkips = { declined: all.filter(e => e.declined).length };
@@ -2605,25 +2613,64 @@
     $('#devPanel').classList.toggle('hidden', !HAS_DEVICE_CAL);
     if (HAS_DEVICE_CAL && !$('#devCalList').children.length && window.TJNative.hasCalendarPermission && window.TJNative.hasCalendarPermission()) loadDeviceCalendars(false);
   }
+  // 選んだカレンダーを、IDと「アカウント＋名前」の両方で覚える（機種変更・復元でIDが変わっても、名前で選び直せるように）
+  function saveCalChoice(list, ids) {
+    const set = new Set(ids.map(String));
+    settings.deviceCalendars = ids.map(Number); settings.deviceCalendarsChosen = true;
+    settings.deviceCalendarsMeta = list.filter(c => set.has(String(c.id))).map(c => ({ name: c.name || '', account: c.account || '' }));
+    saveSettings();
+  }
+  // 保存したIDが1つも今の端末に無いとき（機種変更・バックアップから復元）、名前で選び直す。名前でも見つからなければ表示中のカレンダーを全部選ぶ
+  function remapCalIds(list) {
+    if (!settings.deviceCalendarsChosen || !list.length) return false;
+    const have = new Set(list.map(c => String(c.id)));
+    if (settings.deviceCalendars.some(id => have.has(String(id)))) return false;
+    const meta = settings.deviceCalendarsMeta || [];
+    let hit = list.filter(c => meta.some(m => m.name === (c.name || '') && m.account === (c.account || '')));
+    if (!hit.length) hit = list.filter(c => meta.some(m => m.name === (c.name || '')));
+    if (!hit.length) hit = list.filter(c => c.visible);
+    saveCalChoice(list, hit.map(c => c.id));
+    toast(`カレンダーを選び直しました（${hit.length}件）。設定の「カレンダー連携」で確認してください`);
+    return true;
+  }
   async function loadDeviceCalendars(askPermission = true) {
     try {
       const list = JSON.parse(await nativeCall('listCalendars')).map(c => ({ id: c.id, name: c.name, account: c.account, color: intToHex(c.color), visible: c.visible }));
       if (!list.length) {
-        $('#devCalList').innerHTML = '<p class="help">端末にカレンダーが見つかりません。GoogleカレンダーアプリなどでGoogleアカウントを同期してください。</p>';
+        $('#devCalList').innerHTML = `<div class="cal-empty" id="calEmpty">
+          <p class="help" style="color:var(--gold-text);margin-top:0;"><b>このスマホのカレンダーに、Googleカレンダーがまだ入っていません。</b></p>
+          <p class="help">機種変更した直後は、Googleアカウントの「カレンダーの同期」がオフになっていることがあります。次の順で確認してください。</p>
+          <ol class="help cal-steps">
+            <li>「同期の設定を開く」→ Googleアカウントを選ぶ →「アカウントの同期」で<b>「Googleカレンダー」をオン</b>にし、「今すぐ同期」。</li>
+            <li>Googleカレンダーアプリを一度開いて、予定が表示されるのを待つ（入っていなければインストール）。</li>
+            <li>このアプリに戻ると、自動でもう一度探します（「もう一度探す」でも可）。</li>
+          </ol>
+          <div class="cal-empty-btns">
+            ${window.TJNative && window.TJNative.openSyncSettings ? '<button class="btn sm" type="button" data-cal="sync">同期の設定を開く</button><button class="btn sm secondary" type="button" data-cal="app">Googleカレンダーアプリを開く</button>' : ''}
+            <button class="btn sm secondary" type="button" data-cal="retry">もう一度探す</button>
+          </div>
+        </div>`;
         return;
       }
       if (!settings.deviceCalendarsChosen) { // 初回は表示中のカレンダーをすべて選択状態にして保存
-        settings.deviceCalendars = list.filter(c => c.visible).map(c => c.id);
-        settings.deviceCalendarsChosen = true; saveSettings();
-      }
-      renderCalPicker($('#devCalList'), list, new Set(settings.deviceCalendars.map(String)), ids => {
-        settings.deviceCalendars = ids.map(Number); settings.deviceCalendarsChosen = true; saveSettings();
-      });
+        saveCalChoice(list, list.filter(c => c.visible).map(c => c.id));
+      } else remapCalIds(list);
+      renderCalPicker($('#devCalList'), list, new Set(settings.deviceCalendars.map(String)), ids => saveCalChoice(list, ids.map(Number)));
     } catch (err) {
       if (askPermission || !/許可/.test(err.message)) toast(err.message);
     }
   }
   $('#devLoad').addEventListener('click', () => loadDeviceCalendars(true));
+  $('#devCalList').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-cal]'); if (!b) return;
+    if (b.dataset.cal === 'sync') window.TJNative.openSyncSettings();
+    else if (b.dataset.cal === 'app') window.TJNative.openCalendarApp();
+    else loadDeviceCalendars(true);
+  });
+  // 同期の設定やカレンダーアプリから戻ってきたら、もう一度探す
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && $('#calEmpty')) setTimeout(() => loadDeviceCalendars(false), 600);
+  });
 
   $('#sAskEv').addEventListener('change', e => { settings.askEvents = e.target.checked; saveSettings(); });
   $('#sExcludeAllDay').addEventListener('change', e => { settings.excludeAllDay = e.target.checked; saveSettings(); });
