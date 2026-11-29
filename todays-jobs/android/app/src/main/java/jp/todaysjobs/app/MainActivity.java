@@ -56,7 +56,9 @@ public class MainActivity extends Activity {
     private static final int REQ_CAL = 1002;
     private static final int REQ_PHOTO = 1003;
     private static final int REQ_PICK = 1004;
+    private static final int REQ_TEXT = 1005;
     private String pendingPhotoCb;
+    private String pendingTextCb;
     private String pendingPhotoName;
     private File pendingPhotoFile;
 
@@ -184,6 +186,12 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> startPick(callbackId, name));
         }
 
+        /** バックアップの復元用：標準のファイル選択でファイルを1つ選び、中身を文字列（UTF-8）で返す（権限は不要） */
+        @JavascriptInterface
+        public void pickText(final String callbackId) {
+            runOnUiThread(() -> startPickText(callbackId));
+        }
+
         /** 当日の写真（[{name, uri}]）をまとめてOneDriveなどへ送る。OneDriveアプリがあれば直接、なければ共有画面を出す */
         @JavascriptInterface
         public boolean sharePhotos(final String json) {
@@ -271,6 +279,36 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void startPickText(String cb) {
+        try {
+            Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+            i.setType("*/*");
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            pendingTextCb = cb;
+            startActivityForResult(Intent.createChooser(i, "バックアップファイルを選択"), REQ_TEXT);
+        } catch (Exception e) {
+            pendingTextCb = null;
+            deliverResult(cb, null, "ファイルを選べませんでした");
+        }
+    }
+
+    private void readPickedText(final String cb, final Uri uri) {
+        new Thread(() -> {
+            try (InputStream in = getContentResolver().openInputStream(uri)) {
+                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    out.write(buf, 0, n);
+                    if (out.size() > 50 * 1024 * 1024) throw new Exception("too large");
+                }
+                deliverResult(cb, new String(out.toByteArray(), "UTF-8"), null);
+            } catch (Exception e) {
+                deliverResult(cb, null, "ファイルを読み込めませんでした");
+            }
+        }).start();
+    }
+
     private Uri findPhoto(String name) {
         try (Cursor c = getContentResolver().query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
                 new String[]{MediaStore.Images.Media._ID},
@@ -314,6 +352,15 @@ public class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_TEXT) {
+            final String tcb = pendingTextCb;
+            pendingTextCb = null;
+            if (tcb == null) return;
+            Uri u = (resultCode == RESULT_OK && data != null) ? data.getData() : null;
+            if (u == null) deliverResult(tcb, null, "CANCELED");
+            else readPickedText(tcb, u);
+            return;
+        }
         if (requestCode != REQ_PHOTO && requestCode != REQ_PICK) return;
         final String cb = pendingPhotoCb;
         File tmp = pendingPhotoFile;

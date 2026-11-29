@@ -588,6 +588,7 @@
     .dlg-checks { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
     .dlg-check { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-weight: 700; }
     .dlg-check input { width: 22px; height: 22px; accent-color: #FFCC33; flex: none; }
+    .bk-list { margin: 8px 0; padding-left: 20px; line-height: 1.7; }
     .rp-row { padding: 8px 0; }
     .rp-row + .rp-row { border-top: 1px dashed var(--line); }
     .rp-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
@@ -913,7 +914,9 @@
       </details>
       <details><summary>データの保存と削除</summary>
         <ul>
-          <li>入力した内容は、<b>このスマホの中だけ</b>に保存されます。アプリを削除したり、機種変更をしたりすると消えます。</li>
+          <li>入力した内容は、<b>このスマホの中だけ</b>に保存されます。アプリを削除したり、機種変更をしたりすると消えます。そのため、下の<b>「バックアップ・復元」</b>でときどきバックアップを作成してください。</li>
+          <li>「バックアップを作成」を押すと、設定・メール定型文・案件のデータ・売上の記録を1つのファイル（.json）にまとめ、共有画面からGoogleドライブ・OneDrive・メール・「ファイル」などへ保存できます。写真そのものは入りません。</li>
+          <li>「バックアップから復元」でそのファイルを選ぶと、内容（作成日時・定型文の件数・案件の日数など）を確認してから戻せます。<b>「すべて復元」</b>は今のデータを置き換え、<b>「設定・定型文だけ復元」</b>は案件・売上のデータを残したまま設定と定型文だけを戻します。</li>
           <li>案件のデータは30日たつと自動で消えます。下の「データ」で、期間を選んでまとめて消すこともできます。売上の記録は、これらでは消えません。</li>
         </ul>
       </details>
@@ -992,6 +995,16 @@
       </div>
       <label class="fl">よく使うテンプレート（タップで入力欄にセット）</label>
       <div class="ph-chips" id="presetChips"></div>
+    </div>
+    <div class="card">
+      <h3><span data-icon="db"></span>バックアップ・復元</h3>
+      <p class="help" style="margin:0 0 10px;">設定（カレンダー・連携アプリ・電話先など）、メール定型文、案件のデータ、売上の記録を1つのファイル（.json）に書き出します。機種変更や入れ直しのときは、そのファイルを「復元」で読み込むと元に戻せます。写真そのものはファイルに入りません（端末の Pictures/TodaysJobs に残ります）。</p>
+      <div style="display:grid; gap:8px;">
+        <button class="btn" id="bkSave" type="button">バックアップを作成（ファイルに保存）</button>
+        <button class="btn secondary" id="bkLoad" type="button">バックアップから復元</button>
+      </div>
+      <p class="help" id="bkInfo" style="margin:8px 0 0;"></p>
+      <input type="file" id="bkFile" accept=".json,application/json" class="hidden">
     </div>
     <div class="card">
       <h3><span data-icon="db"></span>データ</h3>
@@ -2821,6 +2834,87 @@
     store.keys().filter(k => k.startsWith(LS_PREFIX)).forEach(k => store.del(k));
     day = loadDay(current); render(); closeSheets(); toast('すべてのデータを削除しました');
   });
+
+  /* ================= バックアップ・復元 ================= */
+  // tj: で始まる保存データ（設定・定型文・日ごとの案件・売上台帳・管理パスワード）を、そのままの文字列で1つのJSONにまとめる
+  const BK_APP = 'TODAYS_JOBS';
+  const BK_SETTINGS_KEYS = [LS_SETTINGS, 'tj:mail'];
+  function bkKeys() { return store.keys().filter(k => k.startsWith('tj:')); }
+  function bkSummary(data) {
+    const ks = Object.keys(data);
+    const days = ks.filter(k => k.startsWith(LS_PREFIX)).sort();
+    let tpl = 0;
+    try { const walk = (a) => (a || []).forEach(n => { if (n.type === 'tpl') tpl++; else walk(n.children); }); walk(JSON.parse(data['tj:mail'] || '{}').tree); } catch {}
+    let links = 0; try { links = (JSON.parse(data[LS_SETTINGS] || '{}').links || []).length; } catch {}
+    const range = days.length ? `（${days[0].slice(LS_PREFIX.length)}〜${days[days.length - 1].slice(LS_PREFIX.length)}）` : '';
+    return { days: days.length, tpl, links, sales: !!data['tj:sales'], settings: !!data[LS_SETTINGS], range };
+  }
+  const bkStamp = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}_${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
+  function makeBackup() {
+    const data = {};
+    bkKeys().forEach(k => { try { const v = localStorage.getItem(k); if (v != null) data[k] = v; } catch {} });
+    return { app: BK_APP, kind: 'backup', version: 1, createdAt: new Date().toISOString(), data };
+  }
+  function saveBackup() {
+    const bk = makeBackup(), now = new Date();
+    const name = `todaysjobs_backup_${bkStamp(now)}.json`, json = JSON.stringify(bk);
+    const sm = bkSummary(bk.data);
+    if (window.TJNative && window.TJNative.shareFile) window.TJNative.shareFile(name, 'application/json', toB64(json));
+    else {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' })); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+    settings.lastBackupAt = now.toISOString(); saveSettings(); bkInfo();
+    toast(`バックアップを作成しました（案件${sm.days}日分・定型文${sm.tpl}件）`);
+  }
+  function bkInfo() {
+    const el = $('#bkInfo'); if (!el) return;
+    el.textContent = settings.lastBackupAt ? `前回のバックアップ作成：${fmtDateTime(settings.lastBackupAt)}` : 'まだバックアップを作成していません。';
+  }
+  const fmtDateTime = (iso) => { const d = new Date(iso); return isNaN(d) ? '—' : `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  function readBackupText() {
+    if (window.TJNative && window.TJNative.pickText) return nativeCall('pickText');
+    return new Promise((resolve, reject) => {
+      const inp = $('#bkFile'); inp.value = '';
+      inp.onchange = () => {
+        const f = inp.files && inp.files[0]; if (!f) { reject(new Error('CANCELED')); return; }
+        const r = new FileReader(); r.onload = () => resolve(String(r.result)); r.onerror = () => reject(new Error('ファイルを読み込めませんでした')); r.readAsText(f, 'utf-8');
+      };
+      inp.click();
+    });
+  }
+  async function restoreBackup() {
+    let text;
+    try { text = await readBackupText(); } catch (e) { if (e.message !== 'CANCELED') toast(e.message); return; }
+    let bk;
+    try { bk = JSON.parse(String(text).replace(/^\uFEFF/, '')); } catch { bk = null; }
+    if (!bk || bk.app !== BK_APP || !bk.data || typeof bk.data !== 'object') { await askDialog({ title: '復元できません', body: '<p>TODAY\'S JOBS のバックアップファイルではないようです。「バックアップを作成」で保存した .json ファイルを選んでください。</p>', buttons: [{ label: 'OK', value: true, kind: 'primary' }] }); return; }
+    const data = {}; Object.keys(bk.data).forEach(k => { if (k.startsWith('tj:') && typeof bk.data[k] === 'string') data[k] = bk.data[k]; });
+    const sm = bkSummary(data);
+    const mode = await askDialog({
+      title: 'バックアップから復元',
+      body: `<p>作成日時：<b>${esc(fmtDateTime(bk.createdAt))}</b></p>
+        <ul class="bk-list"><li>設定：${sm.settings ? 'あり' : 'なし'}（連携アプリ ${sm.links}件）</li><li>メール定型文：${sm.tpl}件</li><li>案件のデータ：${sm.days}日分${esc(sm.range)}</li><li>売上の記録：${sm.sales ? 'あり' : 'なし'}</li></ul>
+        <p><b>「すべて復元」</b>は、今この端末にあるデータを消して、バックアップの内容に置き換えます。<br><b>「設定・定型文だけ」</b>は、案件・売上のデータはそのままで、設定とメール定型文だけを戻します。</p>`,
+      buttons: [{ label: 'すべて復元（置き換え）', value: 'all', kind: 'danger' }, { label: '設定・定型文だけ復元', value: 'settings', kind: 'primary' }, { label: 'キャンセル', value: null, kind: 'ghost' }],
+    });
+    if (!mode) return;
+    if (mode === 'all') {
+      if (!(await askConfirm('すべて復元', '今の端末のデータ（設定・定型文・案件・売上）は、バックアップの内容に置き換わります。よろしいですか？', '置き換えて復元', true))) return;
+      bkKeys().forEach(k => store.del(k));
+    }
+    const keys = mode === 'all' ? Object.keys(data) : BK_SETTINGS_KEYS.filter(k => k in data);
+    let ok = true;
+    keys.forEach(k => { try { localStorage.setItem(k, data[k]); } catch { ok = false; } });
+    if (!ok) { toast('一部を復元できませんでした（容量不足の可能性）'); }
+    try { sessionStorage.setItem('tjRestored', mode === 'all' ? 'すべてのデータを復元しました' : '設定とメール定型文を復元しました'); } catch {}
+    location.reload();
+  }
+  $('#bkSave').addEventListener('click', saveBackup);
+  $('#bkLoad').addEventListener('click', restoreBackup);
+  bkInfo();
+  try { const m = sessionStorage.getItem('tjRestored'); if (m) { sessionStorage.removeItem('tjRestored'); setTimeout(() => toast(m), 1900); } } catch {}
 
   /* ================= Demo ================= */
   function loadDemo() {
