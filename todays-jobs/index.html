@@ -3176,7 +3176,7 @@
     return `<div class="card m-compose" id="mCompose">
       <h3>${icon('mail')}${esc(t.name)}</h3>
       ${toks.length ? `<div class="m-vars">${toks.map(field).join('')}</div>
-        <p class="help">日付・時間は一覧から選ぶか、そのまま入力できます。入力した内容は件名・本文に差し込まれます。</p>` : ''}
+        <p class="help">日付・時間は一覧から選ぶか、そのまま入力できます（欄をタップすると、入っている値は一時的に薄い文字になり、すべての候補から選べます。何も選ばなければ元の値に戻ります）。入力した内容は件名・本文に差し込まれます。</p>` : ''}
       <label class="fl" for="mTo">宛先メールアドレス</label>
       <input class="input" id="mTo" type="email" inputmode="email" autocapitalize="off" value="${esc(t.to || '')}" placeholder="複数はカンマ区切り">
       ${t.cc ? `<label class="fl" for="mCc">CC</label><input class="input" id="mCc" type="email" autocapitalize="off" value="${esc(t.cc)}">` : ''}
@@ -3199,6 +3199,12 @@
       if (!mst.subjEdited) $('#mSubj').value = fillMail(t.subject, vals);
       if (!mst.bodyEdited) $('#mText').value = fillMail(t.body, vals);
     };
+    // 一覧つきの欄（日付・時間）は、値が入っていると候補が絞り込まれて他の候補が出ない。触った間だけ空にして全候補を出し、何も選ばなければ元の値に戻す
+    document.querySelectorAll('#mCompose input[list]').forEach(inp => {
+      let prev = null;
+      inp.addEventListener('focus', () => { prev = inp.value; if (prev) { inp.placeholder = prev; inp.value = ''; } });
+      inp.addEventListener('blur', () => { if (prev && inp.value === '') { inp.value = prev; inp.dispatchEvent(new Event('input')); } prev = null; });
+    });
     document.querySelectorAll('#mCompose [data-var]').forEach(inp => {
       inp.addEventListener('input', () => {
         const k = inp.dataset.var;
