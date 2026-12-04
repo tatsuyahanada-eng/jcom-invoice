@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Post Studio</title>
+  <meta name="description" content="Muse で作った文章と画像を取り込み、精査・保存して、投稿の直前まで準備する">
+  <meta name="theme-color" content="#1f3a5f">
+  <meta name="robots" content="noindex">
+  <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="#/" class="brand"><img src="icons/icon.svg" alt="" width="28" height="28">Post Studio</a>
+  </header>
+  <main id="app"><p class="muted">読み込み中…</p></main>
+  <nav class="tabs" aria-label="メニュー">
+    <a href="#/" data-match="^#?/?$">🏠<span>お題</span></a>
+    <a href="#/posts" data-match="^#/post">🗂<span>投稿</span></a>
+    <a href="#/notes" data-match="^#/notes">📝<span>ネタ帳</span></a>
+    <a href="#/cases" data-match="^#/cases">🛠<span>事例</span></a>
+    <a href="#/settings" data-match="^#/settings">⚙️<span>設定</span></a>
+  </nav>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
