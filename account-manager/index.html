@@ -166,6 +166,46 @@
     </form>
   </dialog>
 
+  <!-- パスワードのかんたん変更 -->
+  <dialog id="pwDlg" class="sheet">
+    <form id="pwChangeForm" method="dialog" autocomplete="off">
+      <div class="sheet-head">
+        <h2>パスワードを変更</h2>
+        <button type="button" class="icon-btn" data-close aria-label="閉じる"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="sheet-body">
+        <p class="muted small" id="pcService"></p>
+        <div class="field"><span>新しいパスワード（自動で作成済み）</span>
+          <div class="pw-row">
+            <input id="pcNew" type="text" autocapitalize="off" spellcheck="false" autocomplete="new-password">
+            <button type="button" class="btn ghost" id="pcShow">隠す</button>
+          </div>
+          <small class="strength" id="pcStrength"></small>
+        </div>
+        <div class="btn-row pc-tools">
+          <button type="button" class="btn" id="pcRegen">再生成</button>
+          <button type="button" class="btn ghost" id="pcCopy">コピー</button>
+          <select id="pcLen" aria-label="文字数">
+            <option value="12">12文字</option>
+            <option value="16">16文字</option>
+            <option value="20">20文字</option>
+            <option value="24">24文字</option>
+          </select>
+        </div>
+        <label class="check"><input type="checkbox" id="pcNoSymbol"><span>記号を使わない（記号が使えないサービス用）</span></label>
+        <label class="field"><span>変更理由（履歴に残ります）</span>
+          <input id="pcNote" placeholder="空欄なら「定期変更」">
+        </label>
+        <p class="muted small">手順：「コピー」→ サービス側でパスワードを変更 → ここで「保存」。旧パスワードは履歴に自動で残ります。</p>
+        <p class="error" id="pcErr"></p>
+      </div>
+      <div class="sheet-foot">
+        <button type="button" class="btn" data-close>キャンセル</button>
+        <button type="submit" class="btn primary">保存</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- 設定 -->
   <dialog id="settingsDlg" class="sheet">
     <div class="sheet-head">

@@ -250,16 +250,16 @@ dialog::backdrop { background: rgba(8, 9, 11, .65); }
 
 /* 詳細 */
 .kv { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-.kv-row { display: flex; align-items: center; gap: 10px; padding: 0 10px 0 0; border-top: 1px solid var(--line-2); min-height: 42px; }
+.kv-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 0 10px 0 0; border-top: 1px solid var(--line-2); min-height: 42px; }
 .kv-row:first-child { border-top: 0; }
 .kv-k {
   width: 96px; flex: none; align-self: stretch; display: flex; align-items: center; padding: 8px 12px;
   background: var(--soft); color: var(--muted); font-size: 12.5px; font-weight: 600; border-right: 1px solid var(--line-2);
 }
-.kv-v { flex: 1; min-width: 0; word-break: break-all; padding: 8px 0; }
+.kv-v { flex: 1 1 130px; min-width: 0; word-break: break-all; padding: 8px 0; }
 .kv-v.mono { font-family: ui-monospace, Menlo, Consolas, monospace; }
 .kv-v a { color: var(--blue-ink); }
-.kv-actions { flex: none; display: flex; gap: 4px; }
+.kv-actions { flex: none; display: flex; gap: 4px; margin-left: auto; padding: 4px 0; }
 .memo { white-space: pre-wrap; }
 .hist-item { border-left: 3px solid var(--yellow-line); background: #403928; padding: 7px 10px; margin-bottom: 6px; font-size: 13.5px; border-radius: 0 var(--radius) var(--radius) 0; }
 .hist-date { color: var(--muted); font-size: 12px; }
@@ -412,3 +412,10 @@ mark { color: var(--yellow-ink); }
 .drop { background: rgba(31, 50, 71, .55); }
 .banner.sec { display: block; background: #4a2a2e; border-color: #7a3f46; border-left: 4px solid #d0606c; color: #f3c9ce; }
 .banner.sec div + div { margin-top: 6px; }
+
+/* かんたんパスワード変更 */
+.pc-tools { align-items: center; margin-bottom: 10px; }
+.pc-tools select { width: auto; padding: 8px 10px; font-size: 14px; }
+.check { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 13.5px; cursor: pointer; }
+.check input { width: 18px; height: 18px; margin: 0; padding: 0; flex: none; accent-color: var(--primary-line); }
+#pcNew { font-size: 15px; }

@@ -773,7 +773,11 @@ function buildDetail(e, urls) {
   if (e.password) {
     const m = maskedValue(e.password);
     rows.push(row('パスワード', m.span, m.btn,
-      h('button', { class: 'btn sm ghost', type: 'button', onclick: () => copy(e.password, 'パスワード') }, 'コピー')));
+      h('button', { class: 'btn sm ghost', type: 'button', onclick: () => copy(e.password, 'パスワード') }, 'コピー'),
+      h('button', { class: 'btn sm', type: 'button', onclick: () => openPwChange(e.id) }, '変更')));
+  } else {
+    rows.push(row('パスワード', h('span', { class: 'kv-v muted' }, '未設定'),
+      h('button', { class: 'btn sm', type: 'button', onclick: () => openPwChange(e.id) }, '設定')));
   }
   if (e.url) {
     const safe = /^https?:\/\//i.test(e.url);
@@ -982,8 +986,9 @@ async function onDelete(id) {
 }
 
 /* ---------- パスワード生成・強度 ---------- */
-function generatePassword(len = 16) {
-  const sets = ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghijkmnopqrstuvwxyz', '23456789', '!@#$%&*-_=+?'];
+function generatePassword(len = 16, symbols = true) {
+  const sets = ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghijkmnopqrstuvwxyz', '23456789'];
+  if (symbols) sets.push('!@#$%&*-_=+?');
   const all = sets.join('');
   const pick = (chars) => {
     const lim = 256 - (256 % chars.length);
@@ -1001,20 +1006,82 @@ function generatePassword(len = 16) {
   return out.join('');
 }
 
-function updateStrength() {
-  const pw = $('#fPassword').value;
-  const el = $('#fStrength');
-  if (!pw) { el.textContent = ''; return; }
+/** 強度の判定 → { text, color } */
+function strengthInfo(pw, excludeId) {
   let pool = 0;
   if (/[a-z]/.test(pw)) pool += 26;
   if (/[A-Z]/.test(pw)) pool += 26;
   if (/[0-9]/.test(pw)) pool += 10;
   if (/[^A-Za-z0-9]/.test(pw)) pool += 30;
   const bits = pw.length * Math.log2(pool || 1);
-  const dup = vault.entries.some((x) => x.id !== currentId && x.password && x.password === pw);
+  const dup = vault.entries.some((x) => x.id !== excludeId && x.password && x.password === pw);
   const [label, color] = bits < 40 ? ['弱い', 'var(--danger)'] : bits < 70 ? ['普通', 'var(--warn)'] : ['強い', 'var(--ok)'];
-  el.style.color = dup ? 'var(--danger)' : color;
-  el.textContent = `強度: ${label}（${pw.length}文字）` + (dup ? ' ・ 他のアカウントと同じパスワードです' : '');
+  return {
+    color: dup ? 'var(--danger)' : color,
+    text: `強度: ${label}（${pw.length}文字）` + (dup ? ' ・ 他のアカウントと同じパスワードです' : ''),
+  };
+}
+
+function updateStrength() {
+  const pw = $('#fPassword').value;
+  const el = $('#fStrength');
+  if (!pw) { el.textContent = ''; return; }
+  const si = strengthInfo(pw, currentId);
+  el.style.color = si.color;
+  el.textContent = si.text;
+}
+
+/* ---------- パスワードのかんたん変更 ---------- */
+let pwChangeId = null;
+function openPwChange(id) {
+  const e = vault.entries.find((x) => x.id === id);
+  if (!e) return;
+  pwChangeId = id;
+  $('#pcService').textContent = e.service + (e.loginId ? `（${e.loginId}）` : '');
+  $('#pcNoSymbol').checked = !!prefs.pwNoSymbol;
+  $('#pcLen').value = String(prefs.pwLen || 16);
+  $('#pcNote').value = '';
+  $('#pcErr').textContent = '';
+  regenPwChange();
+  $('#pwDlg').showModal();
+}
+function regenPwChange() {
+  const len = Number($('#pcLen').value) || 16;
+  const noSym = $('#pcNoSymbol').checked;
+  prefs.pwNoSymbol = noSym; prefs.pwLen = len; savePrefs();
+  $('#pcNew').value = generatePassword(len, !noSym);
+  updatePwChangeInfo();
+}
+function updatePwChangeInfo() {
+  const e = vault.entries.find((x) => x.id === pwChangeId);
+  const pw = $('#pcNew').value;
+  const el = $('#pcStrength');
+  if (!pw) { el.textContent = ''; return; }
+  const si = strengthInfo(pw, pwChangeId);
+  el.style.color = si.color;
+  el.textContent = si.text + (e && e.password === pw ? ' ・ 今のパスワードと同じです' : '');
+}
+async function onPwChangeSubmit(ev) {
+  ev.preventDefault();
+  const pw = $('#pcNew').value;
+  const e = vault.entries.find((x) => x.id === pwChangeId);
+  if (!e) return;
+  if (!pw) { $('#pcErr').textContent = '新しいパスワードを入力してください。'; return; }
+  if (pw === e.password) { $('#pcErr').textContent = '今のパスワードと同じです。変更する場合は「再生成」を押してください。'; return; }
+  const note = $('#pcNote').value.trim() || '定期変更';
+  const id = pwChangeId;
+  const now = Date.now();
+  const ok = await commit((v) => {
+    const t = v.entries.find((x) => x.id === id);
+    t.history = [...(t.history || []), { changedAt: now, note, prevPassword: t.password }];
+    t.password = pw;
+    t.pwChangedAt = now;
+    t.updatedAt = now;
+  });
+  if (!ok) return;
+  $('#pwDlg').close();
+  renderList();
+  toast('パスワードを変更しました（旧パスワードは履歴に残っています）', 3500);
 }
 
 /* ---------- 設定画面 ---------- */
@@ -1555,6 +1622,17 @@ function init() {
   $('#sortSel').addEventListener('change', () => { prefs.sort = $('#sortSel').value; savePrefs(); renderList(); });
   $('#editForm').addEventListener('submit', onEditSubmit);
   $('#fPassword').addEventListener('input', updateStrength);
+  $('#pwChangeForm').addEventListener('submit', onPwChangeSubmit);
+  $('#pcRegen').addEventListener('click', regenPwChange);
+  $('#pcNoSymbol').addEventListener('change', regenPwChange);
+  $('#pcLen').addEventListener('change', regenPwChange);
+  $('#pcNew').addEventListener('input', updatePwChangeInfo);
+  $('#pcShow').addEventListener('click', () => {
+    const i = $('#pcNew');
+    i.type = i.type === 'password' ? 'text' : 'password';
+    $('#pcShow').textContent = i.type === 'password' ? '表示' : '隠す';
+  });
+  $('#pcCopy').addEventListener('click', () => { if ($('#pcNew').value) copy($('#pcNew').value, '新しいパスワード'); });
   $('#fPwToggle').addEventListener('click', () => {
     const i = $('#fPassword');
     i.type = i.type === 'password' ? 'text' : 'password';
