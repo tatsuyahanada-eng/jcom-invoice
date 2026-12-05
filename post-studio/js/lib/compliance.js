@@ -1,13 +1,9 @@
 // 投稿前の機械的チェック（確実に判定できるものだけ）。ブラウザと Node の両方で動く。
 // error = 直すまで「投稿準備OK」にできない / warning = 目で確認する
 
-import { xWeightedLength, graphemeLength } from './textlen.js';
+import { PLATFORMS, DEFAULT_PLATFORMS, bodyFor, orderPlatforms } from './platforms.js';
 
-export const PLATFORMS = {
-  x: { label: 'X', max: 280, count: xWeightedLength, unit: 'カウント' },
-  threads: { label: 'Threads', max: 500, count: graphemeLength, unit: '文字' },
-  bluesky: { label: 'Bluesky', max: 300, count: graphemeLength, unit: '文字' },
-};
+export { PLATFORMS };
 
 // 誇大・保証表現（景品表示法・金融商品取引法の観点）
 export const RISKY_PHRASES = [
@@ -67,7 +63,7 @@ export function longestCommonRun(a, b) {
  * @param {{text: string, textX?: string, affiliate?: {asp?: string}}} post
  * @param {{blockedTerms?: string[], maxHashtags?: number, platforms?: string[]}} options
  */
-export function checkPost(post, { blockedTerms = [], maxHashtags = 3, platforms = ['x', 'threads'] } = {}) {
+export function checkPost(post, { blockedTerms = [], maxHashtags = 3, platforms = DEFAULT_PLATFORMS } = {}) {
   const errors = [];
   const warnings = [];
   const main = (post.text ?? '').trim();
@@ -76,10 +72,9 @@ export function checkPost(post, { blockedTerms = [], maxHashtags = 3, platforms 
 
   if (!main) errors.push('本文が空です');
 
-  for (const name of platforms) {
+  for (const name of orderPlatforms(platforms)) {
     const p = PLATFORMS[name];
-    if (!p) continue;
-    const body = name === 'x' ? forX : main;
+    const body = bodyFor(post, name);
     const n = p.count(body);
     counts[name] = { n, max: p.max, unit: p.unit, over: n > p.max };
     if (n > p.max) errors.push(`${p.label} の文字数オーバー（${n}/${p.max}${p.unit}）`);

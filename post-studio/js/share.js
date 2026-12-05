@@ -40,10 +40,3 @@ export function downloadImage(image, index = 0) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
-
-// 画像は添付できないので、文章だけの投稿か、画像を後から手で添付する場合に使う
-export const composeUrl = {
-  x: (text) => `https://x.com/intent/post?text=${encodeURIComponent(text)}`,
-  threads: (text) => `https://www.threads.net/intent/post?text=${encodeURIComponent(text)}`,
-  bluesky: (text) => `https://bsky.app/intent/compose?text=${encodeURIComponent(text)}`,
-};

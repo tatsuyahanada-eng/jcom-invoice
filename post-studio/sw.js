@@ -1,6 +1,6 @@
 // Service Worker: オフラインで開けるようにする ＋ 共有シート（Muse → このアプリ）の受け口
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = [
   './',
   'index.html',
@@ -11,13 +11,16 @@ const SHELL = [
   'js/review.js',
   'js/share.js',
   'js/lib/compliance.js',
+  'js/lib/platforms.js',
   'js/lib/textlen.js',
   'js/lib/theme.js',
   'vendor/anthropic-sdk.js',
   'data/seed.json',
-  'icons/icon.svg',
+  'icons/icon-32.png',
+  'icons/icon-64.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
+  'icons/apple-touch-icon.png',
 ];
 
 self.addEventListener('install', (event) => {

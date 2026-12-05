@@ -81,6 +81,7 @@ export function emptyPost(partial = {}) {
     createdAt: now,
     updatedAt: now,
     status: 'draft', // draft → reviewed → ready → posted
+    routineDate: null, // 毎日のルーチンの投稿なら、その日付（YYYY-MM-DD）
     theme: null, // { type, label, noteId, caseId }
     source: null, // { from: 'share' | 'paste' | 'manual', url, title }
     text: '',

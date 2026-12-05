@@ -3,26 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Post Studio</title>
-  <meta name="description" content="Muse で作った文章と画像を取り込み、精査・保存して、投稿の直前まで準備する">
-  <meta name="theme-color" content="#1f3a5f">
+  <title>SNS Post Studio</title>
+  <meta name="description" content="Muse で作る → Claude で精査 → 投稿前下書きに保存 → 手動で投稿。毎日の SNS 投稿ルーチン">
+  <meta name="theme-color" content="#140e28">
   <meta name="robots" content="noindex">
   <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
-  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" href="icons/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
   <header class="topbar">
-    <a href="#/" class="brand"><img src="icons/icon.svg" alt="" width="28" height="28">Post Studio</a>
+    <a href="#/" class="brand"><img src="icons/icon-64.png" alt="" width="32" height="32"><span>SNS Post Studio</span></a>
   </header>
   <main id="app"><p class="muted">読み込み中…</p></main>
   <nav class="tabs" aria-label="メニュー">
-    <a href="#/" data-match="^#?/?$">🏠<span>お題</span></a>
-    <a href="#/posts" data-match="^#/post">🗂<span>投稿</span></a>
-    <a href="#/notes" data-match="^#/notes">📝<span>ネタ帳</span></a>
-    <a href="#/cases" data-match="^#/cases">🛠<span>事例</span></a>
-    <a href="#/settings" data-match="^#/settings">⚙️<span>設定</span></a>
+    <a href="#/" data-match="^#?/?$">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M9 14.5l2 2 4-4"/></svg><span>今日</span></a>
+    <a href="#/posts" data-match="^#/post">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg><span>投稿</span></a>
+    <a href="#/notes" data-match="^#/notes">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19.5h4L19.5 9a2.1 2.1 0 0 0-3-3L6 16.5z"/><path d="M14.5 7.5l3 3"/></svg><span>ネタ帳</span></a>
+    <a href="#/cases" data-match="^#/cases">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><span>事例</span></a>
+    <a href="#/settings" data-match="^#/settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><span>設定</span></a>
   </nav>
   <script type="module" src="js/app.js"></script>
 </body>
