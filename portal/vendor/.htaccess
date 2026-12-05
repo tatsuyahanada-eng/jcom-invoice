@@ -1,0 +1,5 @@
+# FILE解凍で使う WebAssembly と JavaScript を、正しい形式で返す
+<IfModule mod_mime.c>
+  AddType application/wasm .wasm
+  AddType text/javascript .js .mjs
+</IfModule>

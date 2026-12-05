@@ -13,7 +13,8 @@ PORTAL = os.path.join(ROOT, 'portal')
 PREFIX = 'workbase-portal/'
 
 FILES = [
-    'index.html', 'manifest.webmanifest', 'sw.js', 'README.md',
+    'index.html', 'manifest.webmanifest', 'sw.js', 'README.md', 'unpack.js',
+    'vendor/.htaccess', 'vendor/libarchive/libarchive.js', 'vendor/libarchive/worker-bundle.js', 'vendor/libarchive/libarchive.wasm', 'vendor/libarchive/LICENSE.txt',
     'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/welsys-logo.png',
     'api/.htaccess', 'api/index.php', 'api/lib.php', 'api/auth.php', 'api/users.php', 'api/data.php', 'api/files.php', 'api/ext.php', 'api/logs.php',
     'api/install.php', 'api/setup.php', 'api/migrate.php', 'api/schema.sql', 'api/seed.json', 'api/config.sample.php',

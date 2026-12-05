@@ -242,6 +242,62 @@ mark { background: var(--warn-soft); color: inherit; border-radius: 3px; padding
 .fchip.ver { background: #fff3d6; color: #8a5a00; }
 .file-fn { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); min-width: 0; }
 .file-fn .mono { color: var(--fg); overflow-wrap: anywhere; }
+/* ---- FILE解凍 ---- */
+.hero-sub { margin: 8px 0 0; color: var(--on-brand); opacity: .92; font-size: 13.5px; line-height: 1.7; max-width: 760px; }
+.uz-drop { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 34px 18px; border: 2px dashed var(--line-strong); cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+.uz-drop > svg.i { width: 34px; height: 34px; color: var(--accent); }
+.uz-drop b { font-size: 16px; }
+.uz-drop span { color: var(--muted); font-size: 13px; }
+.uz-drop small { color: var(--muted); font-size: 12px; margin-top: 6px; line-height: 1.7; }
+.uz-drop:hover, .uz-drop.over { background: var(--accent-soft); border-color: var(--accent); }
+.uz-drop.small { padding: 14px; grid-auto-flow: column; justify-content: center; align-items: center; }
+.uz-drop.small > svg.i { width: 20px; height: 20px; }
+.uz-drop.small b { font-size: 14px; }
+.uz-busy { display: flex; align-items: center; gap: 12px; padding: 14px 18px; font-weight: 700; }
+.spin { width: 18px; height: 18px; border: 3px solid var(--accent-soft); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.uz-notes { display: grid; gap: 3px; font-size: 12.5px; color: var(--muted); padding: 0 4px; }
+.uz-notes b { color: var(--fg); font-size: 13px; }
+.uz-pf { display: grid; }
+.uz-pfr { display: flex; align-items: center; gap: 12px; padding: 10px 2px; border-top: 1px solid var(--line); }
+.uzc { padding: 0; overflow: hidden; }
+.uzc-h { display: flex; align-items: center; gap: 14px; padding: 16px 18px; background: linear-gradient(135deg, var(--major), var(--major-2)); color: #fff; }
+.uzc-ic .fty { width: 42px; height: 36px; font-size: 11px; }
+.uzc-t { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.uzc-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 16px; }
+.uzc-crumb b { overflow-wrap: anywhere; }
+.uzc-crumb .link { color: #fff; text-decoration: underline; font-size: 14px; }
+.uzc-crumb svg.i { width: 13px; height: 13px; opacity: .7; }
+.uzc-t small { font-size: 12.5px; opacity: .92; }
+.uzc-t .chip { background: #fff; }
+.uzc-h .btn.ghost { color: #fff; border-color: rgba(255,255,255,.5); }
+.uz-pw { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 18px; background: var(--warn-soft); border-bottom: 1px solid var(--line); font-size: 13px; }
+.uz-pw .inp { width: 200px; }
+.uzc-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+.uzr { display: grid; grid-template-columns: 26px minmax(0, 1fr) 64px 80px auto; gap: 10px; align-items: center; padding: 7px 14px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.uzr:not(.uzr-h):hover { background: var(--surface-2); }
+.uzr.sel { background: var(--accent-soft); }
+.uzr-h { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.uzr-nm { display: flex; align-items: center; gap: 8px; min-width: 0; padding-left: calc(var(--d, 0) * 18px); border: 0; background: none; text-align: left; color: var(--fg); font: inherit; }
+button.uzr-nm { cursor: pointer; }
+.uzr-nm b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.uzr.dir .uzr-nm b { font-weight: 700; }
+.uzr-t { display: grid; min-width: 0; }
+.uzr-t small { font-size: 11.5px; color: var(--muted); }
+.uzr-c { color: var(--muted); font-size: 12.5px; white-space: nowrap; text-align: right; }
+.uzr-o { display: flex; gap: 4px; justify-content: flex-end; flex-wrap: wrap; }
+.uz-rows { max-height: 62vh; overflow: auto; }
+.uz-txt { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; line-height: 1.7; background: var(--surface-2); border-radius: 10px; padding: 12px 14px; margin: 0; text-align: left; width: 100%; }
+.uz-pdf { width: 100%; height: 70vh; border: 0; background: #fff; }
+@media (max-width: 760px) {
+  .uzr { grid-template-columns: 24px minmax(0, 1fr) auto; }
+  .uzr > .uzr-c { display: none; }
+  .uzr-h > :nth-child(n+3) { display: none; }
+  .uzr-o { grid-column: 2 / -1; justify-content: flex-start; }
+  .uzc-h { padding: 12px 14px; }
+  .hero-sub { font-size: 12.5px; line-height: 1.6; }
+  .uz-drop { padding: 24px 14px; }
+}
 /* ---- ファイル管理（エクスプローラー風） ---- */
 .xp { padding: 0; overflow: hidden; }
 .xp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
@@ -1506,6 +1562,7 @@ button.who:hover { background: var(--surface-2); }
     <div class="seg" role="group" aria-label="表示の切り替え">
       <button type="button" data-act="mode" data-v="work" id="modeWork"></button>
       <button type="button" data-act="mode" data-v="records" id="modeRecords"></button>
+      <button type="button" data-act="mode" data-v="unpack" id="modeUnpack"></button>
       <button type="button" data-act="mode" data-v="admin" id="modeAdmin"></button>
     </div>
     <button class="who" id="who" type="button" data-act="userMenu" aria-haspopup="menu" aria-label="ログインユーザーの切り替え"></button>
@@ -1916,6 +1973,7 @@ const S = {
   mode: location.hash === "#admin" ? "admin" : "work",
   me: store.get("portal3.me", "u1"), menuOpen: false,
   up: { limits: null, loading: false, items: [] },
+  uz: { stack: [], busy: "", err: "", sel: new Set(), closed: new Set(), q: "", pw: "" },
   ex: { data: null, err: "" },
   fl: { items: null, folders: [], totals: null, err: "", filter: "", cur: "", sel: new Set(), q: "", open: new Set(), anchor: "", batch: null },
   w: { view: "home", listMode: store.get("portal4.listMode", false), taskId: null, cat: null, ind: null, q: "", logId: null },
@@ -2542,7 +2600,162 @@ function exampleHtml() {
   </aside>`;
 }
 
+/* ---- FILE解凍：圧縮ファイルを、この端末の中で開いて、中身を確認・保存する（サーバーには送らない） ---- */
+let UZ_MOD = null;
+const uzMod = () => (UZ_MOD ||= import("./unpack.js"));
+const uzLib = () => import("./vendor/libarchive/libarchive.js").then(m => { m.Archive.init({ workerUrl: new URL("vendor/libarchive/worker-bundle.js", location.href).href }); return m; });
+const UZ_ARC = /\.(zip|lzh|lha|rar|7z|tar|tgz|gz|tbz2?|bz2|txz|xz|cab|exe)$/i;
+const UZ_TXT = /\.(txt|csv|tsv|log|ini|cfg|conf|json|xml|md|bat|cmd|ps1|reg|inf|sql|html?|css|js|yml|yaml)$/i;
+const UZ_IMG = /\.(png|jpe?g|gif|webp|bmp|svg)$/i;
+const UZ_PDF = /\.pdf$/i, UZ_VID = /\.(mp4|m4v|webm|mov)$/i, UZ_AUD = /\.(mp3|m4a|wav|ogg)$/i;
+const uzCur = () => S.uz.stack[S.uz.stack.length - 1] || null;
+const uzBase = n => String(n).split("/").pop();
+function uzSaveBlob(blob, name) {
+  const u = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = u; a.download = uzBase(name) || "file"; a.rel = "noopener";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+async function uzOpen(blob, name, nested) {
+  const Z = S.uz;
+  if (blob.size > 2 * 1024 * 1048576) { toast("2GB を超えるファイルは、ブラウザでは開けません。パソコンの解凍ソフトを使ってください"); return; }
+  Z.busy = `「${uzBase(name)}」を開いています…`; Z.err = ""; paintUz();
+  try {
+    const m = await uzMod();
+    const arc = await m.openArchive(blob, name, { libarchive: uzLib });
+    const files = arc.entries.filter(e => !e.dir);
+    if (!files.length) throw new Error("中身が空です");
+    if (!nested) { S.uz.stack.forEach(x => x.arc.close && x.arc.close()); Z.stack = []; }
+    Z.stack.push({ arc, name: uzBase(name), size: blob.size, pwOk: !arc.encrypted });
+    Z.sel = new Set(); Z.q = ""; Z.closed = new Set();
+    const dirs = new Set(); files.forEach(f => { const p = f.path.split("/"); for (let i = 1; i < p.length; i++) dirs.add(p.slice(0, i).join("/")); });
+    if (files.length > 300) dirs.forEach(d => { if (d.includes("/")) Z.closed.add(d); });   // 多いときは、2階層目から閉じておく
+  } catch (e) { Z.err = (e && e.message) || "開けませんでした"; if (/import|module|fetch/i.test(Z.err)) Z.err = "解凍の部品を読み込めませんでした。通信できる状態で、もう一度開いてください"; }
+  Z.busy = ""; paintUz(); window.scrollTo(0, 0);
+}
+function uzTree(files) {   // パスから、フォルダの木を作る
+  const root = { name: "", path: "", dirs: new Map(), files: [] };
+  for (const f of files) {
+    const parts = f.path.split("/"); let node = root;
+    for (let i = 0; i < parts.length - 1; i++) {
+      const key = parts.slice(0, i + 1).join("/");
+      if (!node.dirs.has(parts[i])) node.dirs.set(parts[i], { name: parts[i], path: key, dirs: new Map(), files: [] });
+      node = node.dirs.get(parts[i]);
+    }
+    node.files.push(f);
+  }
+  return root;
+}
+const uzSum = n => { let c = n.files.length, sz = n.files.reduce((a, f) => a + f.size, 0); n.dirs.forEach(d => { const r = uzSum(d); c += r[0]; sz += r[1]; }); return [c, sz]; };
+function uzRowsHtml(node, depth, files) {
+  const Z = S.uz, cur = uzCur();
+  const sortJa = (a, b) => a.name.localeCompare(b.name, "ja");
+  let h = "";
+  [...node.dirs.values()].sort(sortJa).forEach(d => {
+    const open = !Z.closed.has(d.path), [c, sz] = uzSum(d);
+    h += `<div class="uzr dir" style="--d:${depth}"><span></span><button class="uzr-nm" type="button" data-act="uzTog" data-p="${esc(d.path)}"><span class="xt-tg ${open ? "open" : ""}">${ic("chev")}</span><span class="xr-ic">${ic("folder")}</span><b>${esc(d.name)}</b></button><span class="uzr-c num">${c}件</span><span class="uzr-c num">${fmtBytes(sz)}</span><span></span></div>`;
+    if (open) h += uzRowsHtml(d, depth + 1, files);
+  });
+  node.files.slice().sort((a, b) => uzBase(a.path).localeCompare(uzBase(b.path), "ja")).forEach(f => {
+    const i = files.indexOf(f), n = uzBase(f.path);
+    const pv = UZ_TXT.test(n) || UZ_IMG.test(n) || UZ_PDF.test(n) || UZ_VID.test(n) || UZ_AUD.test(n);
+    h += `<div class="uzr ${Z.sel.has(i) ? "sel" : ""}" style="--d:${depth}">
+      <input type="checkbox" class="xr-ck" data-act="uzCk" data-i="${i}" ${Z.sel.has(i) ? "checked" : ""} aria-label="選択">
+      <span class="uzr-nm">${flFty(n)}<span class="uzr-t"><b>${esc(n)}</b>${f.mtime && !isNaN(f.mtime) ? `<small class="num">${f.mtime.getFullYear()}/${pad2(f.mtime.getMonth() + 1)}/${pad2(f.mtime.getDate())} ${pad2(f.mtime.getHours())}:${pad2(f.mtime.getMinutes())}</small>` : ""}</span></span>
+      <span class="uzr-c num"></span><span class="uzr-c num">${fmtBytes(f.size)}</span>
+      <span class="uzr-o">${UZ_ARC.test(n) ? `<button class="btn sm" type="button" data-act="uzInner" data-i="${i}" title="この圧縮ファイルを開く">${ic("zip")}開く</button>` : ""}${pv ? `<button class="btn sm ghost" type="button" data-act="uzView" data-i="${i}">${ic("search")}見る</button>` : ""}<button class="btn sm" type="button" data-act="uzSave" data-i="${i}">${ic("dl")}保存</button></span>
+    </div>`;
+  });
+  return h;
+}
+function uzPortalFiles() {   // ポータルに登録されている圧縮ファイル（作業の設定データ・マニュアル）
+  const seen = new Set(), out = [];
+  DATA.tasks.filter(t => t.status === "published" || can.admin()).forEach(t => {
+    allFiles(t).forEach(f => { if (f.fid && UZ_ARC.test(f.name) && !seen.has(f.fid)) { seen.add(f.fid); out.push({ fid: f.fid, name: f.name, size: f.size, label: f.label || "", task: t }); } });
+    (t.manuals || []).forEach(m => { const fid = m.file?.fid || m.ext, nm = m.file?.name || m.path || ""; if (fid && UZ_ARC.test(nm) && !seen.has(fid)) { seen.add(fid); out.push({ fid, name: uzBase(nm), size: m.file?.size || m.fsize || 0, label: m.title, task: t }); } });
+  });
+  return out;
+}
+function uzListHtml() {
+  const Z = S.uz, cur = uzCur(); if (!cur) return "";
+  const all = cur.arc.entries.filter(e => !e.dir), q = Z.q.trim().toLowerCase();
+  const files = all, shown = q ? all.filter(f => f.path.toLowerCase().includes(q)) : all;
+  const tot = all.reduce((a, f) => a + f.size, 0), nSel = Z.sel.size;
+  const crumbs = Z.stack.map((x, i) => i === Z.stack.length - 1 ? `<b>${esc(x.name)}</b>` : `<button type="button" class="link" data-act="uzUp" data-i="${i}">${esc(x.name)}</button>${ic("chev")}`).join("");
+  const libOk = isSrv() && can.admin();
+  return `<section class="card uzc">
+    <div class="uzc-h">
+      <span class="uzc-ic">${flFty(cur.name)}</span>
+      <div class="uzc-t"><div class="uzc-crumb">${crumbs}</div><small><span class="chip accent">${esc(cur.arc.format)}</span>　<span class="num">${all.length}ファイル・展開後 ${fmtBytes(tot)}</span>（元のファイル ${fmtBytes(cur.size)}）</small></div>
+      <button class="btn sm ghost" type="button" data-act="uzClose">${ic("x")}閉じる</button>
+    </div>
+    ${cur.arc.encrypted && !cur.pwOk ? `<div class="uz-pw">${ic("shield")}<span><b>パスワード付きのファイルです。</b>取り出すには、パスワードを入力してください。</span><input class="inp" type="password" id="uzPw" placeholder="パスワード" autocomplete="off"><button class="btn sm primary" type="button" data-act="uzPwSet">設定</button></div>` : ""}
+    <div class="uzc-bar">
+      <button class="btn sm primary" type="button" data-act="uzZipAll">${ic("dl")}すべてZIPで保存</button>
+      <button class="btn sm" type="button" data-act="uzSaveSel" ${nSel ? "" : "disabled"}>${ic("dl")}選んだファイルを保存${nSel ? `（${nSel}件）` : ""}</button>
+      ${libOk ? `<button class="btn sm" type="button" data-act="uzToLib" title="解凍したファイルを、設定の「ファイル管理」にフォルダごと保存します">${ic("upload")}ファイル管理に保存</button>` : ""}
+      <label class="xp-q">${ic("search")}<input id="uzQ" type="search" placeholder="中のファイル名で探す" value="${esc(Z.q)}" autocomplete="off"></label>
+    </div>
+    <div class="uzr uzr-h"><input type="checkbox" class="xr-ck" data-act="uzAll" aria-label="すべて選択" ${nSel && nSel === all.length ? "checked" : ""}><span>名前</span><span></span><span>サイズ</span><span></span></div>
+    <div class="uz-rows">${q ? (shown.length ? uzRowsHtml({ dirs: new Map(), files: shown }, 0, files).replace(/<b>([^<]*)<\/b>/, "<b>$1</b>") : `<div class="xr-empty"><b>見つかりません</b></div>`) : uzRowsHtml(uzTree(all), 0, files)}</div>
+  </section>`;
+}
+function uzHtml() {
+  const Z = S.uz, cur = uzCur();
+  const pf = isSrv() ? uzPortalFiles() : [];
+  return `<section class="hero"><div class="hero-in"><h1>FILE解凍</h1><p class="hero-sub">ZIP・LZH・RAR・7z・TAR・GZ・自己解凍 EXE を、この画面の中で開いて、中身を確認・保存できます。解凍ソフトが入っていないパソコンや、スマホでも使えます。ファイルはサーバーに送らず、この端末の中だけで処理します。</p></div></section>
+  <div class="home uz" id="uzBox">${uzBodyHtml(pf)}</div>`;
+}
+function uzBodyHtml(pf) {
+  const Z = S.uz, cur = uzCur();
+  pf = pf || (isSrv() ? uzPortalFiles() : []);
+  return `${Z.busy ? `<div class="card uz-busy"><span class="spin"></span>${esc(Z.busy)}</div>` : ""}
+    ${Z.err ? `<div class="note">${ic("alert")}<span><b>開けませんでした</b>${esc(Z.err)}</span></div>` : ""}
+    ${cur ? uzListHtml() : ""}
+    <label class="card uz-drop ${cur ? "small" : ""}" for="uzIn" id="uzDrop">${ic("upload")}<b>${cur ? "別の圧縮ファイルを開く" : "圧縮ファイルをここにドラッグ＆ドロップ"}</b><span>${cur ? "ここにドロップするか、タップして選ぶ" : "または、タップ（クリック）してファイルを選ぶ"}</span>
+      ${cur ? "" : `<small>対応：ZIP ・ LZH ・ RAR ・ 7z ・ TAR（.tar.gz / .tgz / .tar.bz2 / .tar.xz）・ GZ ・ CAB ・ 自己解凍 EXE（ZIP / LZH / 7z / RAR 形式のもの）</small>`}</label>
+    <input type="file" id="uzIn" hidden>
+    ${!cur && pf.length ? `<section class="card blk"><div class="blk-h"><h3>ポータルに登録されている圧縮ファイルから開く</h3><span class="chip right num">${pf.length}件</span><p>作業の設定データやマニュアルとして登録されている圧縮ファイルを、ダウンロードせずに、ここで中身を確認できます。</p></div>
+      <div class="uz-pf">${pf.map(f => `<div class="uz-pfr">${flFty(f.name)}<span class="uzr-t"><b>${esc(f.label || f.name)}</b><small>${esc(f.name)}・${fmtBytes(f.size)}・${esc(f.task.title)}</small></span><button class="btn sm" type="button" data-act="uzPortal" data-fid="${esc(f.fid)}" data-name="${esc(f.name)}" data-size="${f.size}">${ic("zip")}中身を見る</button></div>`).join("")}</div></section>` : ""}
+    ${!cur ? `<div class="uz-notes"><b>使えないもの</b><span>・インストーラー形式の EXE（自己解凍形式ではないもの）は、中身を取り出せません。</span><span>・パスワード付きの RAR・7z には対応していません（ZIP のパスワードには対応しています）。</span><span>・2GB を超えるファイルは、ブラウザでは開けません。</span></div>` : ""}`;
+}
+function paintUz() { if (S.mode === "work" && S.w.view === "unpack" && $("#uzBox")) { const k = document.activeElement?.id === "uzQ" ? document.activeElement.selectionStart : null; $("#uzBox").innerHTML = uzBodyHtml(); if (k != null) { const n = $("#uzQ"); n?.focus(); n?.setSelectionRange(k, k); } } }
+async function uzRead(i) {
+  const cur = uzCur(), f = cur.arc.entries.filter(e => !e.dir)[i]; if (!f) return null;
+  if (cur.arc.encrypted && !cur.pwOk) { toast("先にパスワードを入力してください"); $("#uzPw")?.focus(); return null; }
+  return { f, blob: await f.read() };
+}
+async function uzZip(idx) {
+  const cur = uzCur(), files = cur.arc.entries.filter(e => !e.dir);
+  if (cur.arc.encrypted && !cur.pwOk) { toast("先にパスワードを入力してください"); $("#uzPw")?.focus(); return; }
+  const total = idx.reduce((a, i) => a + files[i].size, 0);
+  if (total > 1500 * 1048576) { toast("まとめて保存できるのは、合計 1.5GB までです。分けて保存してください"); return; }
+  try {
+    const m = await uzMod(), out = [];
+    for (let k = 0; k < idx.length; k++) { S.uz.busy = `ファイルを取り出しています…（${k + 1} / ${idx.length}）`; paintUz(); const f = files[idx[k]]; out.push({ path: f.path, blob: await f.read() }); }
+    S.uz.busy = "ZIP にまとめています…"; paintUz();
+    const zip = await m.makeZip(out);
+    uzSaveBlob(zip, cur.name.replace(/\.[^.]+$/, "") + (idx.length === files.length ? "_解凍.zip" : "_選択.zip"));
+    toast(`${idx.length}件のファイルを ZIP で保存しました`);
+  } catch (e) { toast(e.message || "保存できませんでした"); }
+  S.uz.busy = ""; paintUz();
+}
+function uzPreviewHtml() {
+  const L = S.layer, n = L.name;
+  const body = L.text != null ? `<pre class="uz-txt">${esc(L.text)}</pre>`
+    : UZ_IMG.test(n) ? `<img src="${L.url}" alt="${esc(n)}">`
+    : UZ_PDF.test(n) ? `<iframe class="uz-pdf" src="${L.url}" title="${esc(n)}"></iframe>`
+    : UZ_VID.test(n) ? `<video src="${L.url}" controls playsinline style="max-width:100%"></video>`
+    : UZ_AUD.test(n) ? `<audio src="${L.url}" controls></audio>` : "";
+  return `<div class="scrim" data-act="closeLayer"></div>
+  <aside class="drawer wide" role="dialog" aria-modal="true" aria-label="中身の確認">
+    <div class="drawer-h"><span class="chip accent">プレビュー</span><h2>${esc(uzBase(n))}</h2><button class="btn sm" type="button" data-act="closeLayer">閉じる</button></div>
+    <div class="drawer-b ex-b">${body}${L.cut ? `<p class="muted" style="font-size:12px">先頭の 1MB だけを表示しています。</p>` : ""}</div>
+    <div class="drawer-f"><button class="btn sm primary" type="button" data-act="uzSave" data-i="${L.i}">${ic("dl")}保存</button></div>
+  </aside>`;
+}
 function renderWork() {
+  if (S.w.view === "unpack") return uzHtml();
   if (S.w.view === "logs") return logsHtml();
   if (S.w.view === "log") return logDetailHtml();
   if (S.w.view === "logform") return S.lg.form ? logFormHtml() : logsHtml();
@@ -3423,9 +3636,11 @@ function render() {
   $("#brandMark").innerHTML = LOGO_MARK;
   $("#modeWork").innerHTML = ic("grid") + "作業一覧";
   $("#modeAdmin").innerHTML = ic("gear") + "設定";
-  const onRecs = S.mode === "work" && ["logs", "log", "logform"].includes(S.w.view);
+  const onRecs = S.mode === "work" && ["logs", "log", "logform"].includes(S.w.view), onUz = S.mode === "work" && S.w.view === "unpack";
   $("#modeRecords").innerHTML = ic("sheet") + "作業記録";
-  $("#modeWork").setAttribute("aria-pressed", S.mode === "work" && !onRecs);
+  $("#modeUnpack").innerHTML = ic("zip") + "FILE解凍";
+  $("#modeUnpack").setAttribute("aria-pressed", onUz);
+  $("#modeWork").setAttribute("aria-pressed", S.mode === "work" && !onRecs && !onUz);
   $("#modeRecords").setAttribute("aria-pressed", onRecs);
   $("#modeAdmin").setAttribute("aria-pressed", S.mode === "admin");
   $("#modeAdmin").hidden = !can.admin();
@@ -3458,6 +3673,7 @@ function renderLayer() {
       : `<div class="um-h">ログインユーザーの切り替え<small>サンプル用の機能です。本番では、ログインしたユーザーの権限が自動で適用されます。</small></div>${DATA.users.filter(u => u.active).map(u => `<button class="um-it ${u.id === S.me ? "on" : ""}" role="menuitem" type="button" data-act="setMe" data-id="${u.id}"><span class="h-av">${esc(u.name.slice(0, 1))}</span><span class="um-t"><b>${esc(u.name)}</b><small>${esc(u.dept)}</small></span><span class="chip ${ROLES[u.role].cls}">${ROLES[u.role].label}</span>${u.id === S.me ? ic("check") : ""}</button>`).join("")}`;
     h += `<div class="scrim clear" data-act="userMenuClose"></div><div class="umenu" role="menu">${body}<div class="um-inst"><b>WorkBase Portal をアプリとして使う</b>${inst}</div></div>`;
   }
+  if (L?.type === "uzprev") h += uzPreviewHtml();
   if (L?.type === "modal") {
     h += `<div class="scrim top"></div><div class="modal ${L.wide ? "wide" : ""}" role="alertdialog" aria-modal="true" aria-labelledby="mT"><h2 id="mT">${esc(L.title)}</h2>${L.text ? `<p>${esc(L.text)}</p>` : ""}${L.body || ""}
       <div class="modal-f">${L.buttons.map(b => `<button class="btn ${b.cls || ""}" type="button" data-act="${b.act}">${esc(b.label)}</button>`).join("")}</div></div>`;
@@ -4239,13 +4455,14 @@ function refreshResults() {
 const ACT = {
   /* 共通 */
   mode: el => {
-    const v = el.dataset.v, onRecs = ["logs", "log", "logform"].includes(S.w.view);
+    const v = el.dataset.v, onRecs = ["logs", "log", "logform"].includes(S.w.view), onUz = S.w.view === "unpack";
     if (v === "admin" && !can.admin()) return;
-    if ((v === "work" && S.mode === "work" && !onRecs) || (v === "records" && S.mode === "work" && S.w.view === "logs") || (v === "admin" && S.mode === "admin")) return;
+    if ((v === "work" && S.mode === "work" && !onRecs && !onUz) || (v === "records" && S.mode === "work" && S.w.view === "logs") || (v === "unpack" && S.mode === "work" && onUz) || (v === "admin" && S.mode === "admin")) return;
     guard(() => {
       S.mode = v === "admin" ? "admin" : "work"; S.a.dirty = false; S.layer = null;
       if (v === "records") { S.w.view = "logs"; S.lg.form = null; render(); loadLogs(true); window.scrollTo(0, 0); return; }
-      if (v === "work" && onRecs) S.w.view = "home";
+      if (v === "unpack") { S.w.view = "unpack"; render(); window.scrollTo(0, 0); return; }
+      if (v === "work" && (onRecs || onUz)) S.w.view = "home";
       if (v === "admin" && S.a.sel && selValid(S.a.sel)) select(S.a.sel);
       else { if (v === "admin") { S.a.sel = null; S.a.draft = null; } render(); }
       window.scrollTo(0, 0);
@@ -4253,7 +4470,7 @@ const ACT = {
   },
   goHome: () => guard(() => { S.mode = "work"; S.w.view = "home"; S.w.cat = null; S.w.q = ""; S.a.dirty = false; S.layer = null; render(); window.scrollTo(0, 0); }),
   copy: el => copyText(el.dataset.v, el.dataset.l || "内容"),
-  closeLayer: () => { S.layer = null; S.menuOpen = false; render(); },
+  closeLayer: () => { if (S.layer?.url) URL.revokeObjectURL(S.layer.url); S.layer = null; S.menuOpen = false; render(); },
 
   /* 現場ビュー */
   setQ: el => { S.w.q = el.dataset.v; render(); },
@@ -4516,6 +4733,63 @@ const ACT = {
 
   /* ファイル管理 */
   flRefresh: () => loadFileList(),
+  /* FILE解凍 */
+  uzTog: el => { const Z = S.uz, p = el.dataset.p; Z.closed.has(p) ? Z.closed.delete(p) : Z.closed.add(p); paintUz(); },
+  uzCk: (el, e) => { e.stopPropagation(); const Z = S.uz, i = +el.dataset.i; Z.sel.has(i) ? Z.sel.delete(i) : Z.sel.add(i); paintUz(); },
+  uzAll: () => { const Z = S.uz, n = uzCur().arc.entries.filter(e => !e.dir).length; Z.sel = Z.sel.size === n ? new Set() : new Set([...Array(n).keys()]); paintUz(); },
+  uzClose: () => { S.uz.stack.forEach(x => x.arc.close && x.arc.close()); S.uz.stack = []; S.uz.err = ""; paintUz(); },
+  uzUp: el => { const Z = S.uz, i = +el.dataset.i; Z.stack.slice(i + 1).forEach(x => x.arc.close && x.arc.close()); Z.stack = Z.stack.slice(0, i + 1); Z.sel = new Set(); Z.q = ""; paintUz(); },
+  uzPwSet: async () => {
+    const cur = uzCur(), pw = $("#uzPw")?.value || ""; if (!pw) { toast("パスワードを入力してください"); return; }
+    try { if (cur.arc.setPassword) await cur.arc.setPassword(pw); cur.pwOk = true; paintUz(); toast("パスワードを設定しました。保存や表示ができます"); } catch (e) { toast("パスワードを設定できませんでした"); }
+  },
+  uzView: async el => {
+    const i = +el.dataset.i;
+    try {
+      const r = await uzRead(i); if (!r) return;
+      const n = uzBase(r.f.path);
+      if (UZ_TXT.test(n)) { const m = await uzMod(); const b = new Uint8Array(await r.blob.slice(0, 1048576).arrayBuffer()); S.layer = { type: "uzprev", name: n, i, text: m.decodeName(b), cut: r.blob.size > 1048576 }; }
+      else { const type = UZ_PDF.test(n) ? "application/pdf" : UZ_IMG.test(n) && /\.svg$/i.test(n) ? "image/svg+xml" : ""; S.layer = { type: "uzprev", name: n, i, url: URL.createObjectURL(type ? new Blob([r.blob], { type }) : r.blob) }; }
+      renderLayer();
+    } catch (e) { toast(e.message || "表示できませんでした"); }
+  },
+  uzSave: async el => {
+    try { const r = await uzRead(+el.dataset.i); if (!r) return; uzSaveBlob(r.blob, r.f.path); } catch (e) { toast(e.message || "取り出せませんでした"); }
+  },
+  uzInner: async el => {
+    try { const r = await uzRead(+el.dataset.i); if (!r) return; await uzOpen(r.blob, r.f.path, true); } catch (e) { toast(e.message || "開けませんでした"); }
+  },
+  uzSaveSel: async () => {
+    const Z = S.uz, idx = [...Z.sel].sort((a, b) => a - b); if (!idx.length) return;
+    if (idx.length === 1) return ACT.uzSave({ dataset: { i: idx[0] } });
+    await uzZip(idx);
+  },
+  uzZipAll: async () => { const n = uzCur().arc.entries.filter(e => !e.dir).length; await uzZip([...Array(n).keys()]); },
+  uzToLib: async () => {
+    const cur = uzCur(), files = cur.arc.entries.filter(e => !e.dir);
+    if (cur.arc.encrypted && !cur.pwOk) { toast("先にパスワードを入力してください"); return; }
+    const base = cur.name.replace(/\.[^.]+$/, "") || "解凍したファイル";
+    S.uz.busy = "ファイルを取り出しています…"; paintUz();
+    try {
+      if (!S.fl.items) await loadFileList();
+      const list = [];
+      for (let k = 0; k < files.length; k++) { const f = files[k]; S.uz.busy = `ファイルを取り出しています…（${k + 1} / ${files.length}）`; paintUz(); const blob = await f.read(); const parts = f.path.split("/"); list.push({ file: new File([blob], parts.pop()), dirs: [base, ...parts] }); }
+      S.uz.busy = ""; paintUz();
+      await libUpload(list, "");
+      toast(`ファイル管理の「${base}」フォルダへ、${list.length}件のアップロードを始めました。進み具合は、設定の「ファイル管理」で確認できます`);
+    } catch (e) { S.uz.busy = ""; paintUz(); toast(e.message || "保存できませんでした"); }
+  },
+  uzPortal: async el => {
+    const size = +el.dataset.size || 0;
+    if (size > 2 * 1024 * 1048576) { toast("2GB を超えるファイルは、ブラウザでは開けません"); return; }
+    S.uz.busy = `「${el.dataset.name}」を読み込んでいます…`; S.uz.err = ""; paintUz();
+    try {
+      const res = await fetch("api/?r=files/" + encodeURIComponent(el.dataset.fid), { credentials: "same-origin" });
+      if (!res.ok) throw new Error(res.status === 401 ? "ログインの有効期限が切れました" : "ファイルを読み込めませんでした");
+      const blob = await res.blob();
+      await uzOpen(blob, el.dataset.name, false);
+    } catch (e) { S.uz.busy = ""; S.uz.err = e.message; paintUz(); }
+  },
   noop: () => {},
   flGo: el => { const F = S.fl; F.cur = el.dataset.id || ""; F.q = ""; F.sel = new Set(); F.anchor = ""; if (F.cur) F.open.add(F.cur); paintFiles(); },
   flTog: (el, e) => { e.stopPropagation(); const F = S.fl, id = el.dataset.id; F.open.has(id) ? F.open.delete(id) : F.open.add(id); paintFiles(); },
@@ -4745,6 +5019,7 @@ function onSearch(el) {
 document.addEventListener("input", e => {
   const el = e.target;
   if (el.id === "wq" || el.id === "treeQ" || el.id === "lgQ") { if (!e.isComposing) onSearch(el); return; }
+  if (el.id === "uzQ") { S.uz.q = el.value; if (!e.isComposing) paintUz(); return; }
   if (el.id === "flQ") { S.fl.q = el.value; if (!e.isComposing) flRepaintList(); return; }
   if (el.id === "exTq") { const q = el.value.trim().toLowerCase(); document.querySelectorAll("#exTasks .ck").forEach(l => { l.hidden = !!q && !l.dataset.tx.includes(q); }); document.querySelectorAll("#exTasks .ex-g").forEach(g => { g.hidden = ![...g.querySelectorAll(".ck")].some(l => !l.hidden); }); return; }
   if (el.id === "admQ") { S.a.list.q = el.value; if (!e.isComposing) $("#admList").innerHTML = admListHtml(); return; }
@@ -4770,6 +5045,7 @@ document.addEventListener("change", e => {
   const el = e.target;
   if (el.id === "fileIn") { addFiles(el.files); el.value = ""; return; }
   if (el.id === "manIn") { addManualFiles(el.files); el.value = ""; return; }
+  if (el.id === "uzIn") { const f = el.files[0]; el.value = ""; if (f) uzOpen(f, f.name, false); return; }
   if (el.id === "flIn") { libUpload([...el.files].map(file => ({ file, dirs: [] })), S.fl.cur); el.value = ""; return; }
   if (el.id === "flInDir") { libUpload([...el.files].map(file => ({ file, dirs: (file.webkitRelativePath || "").split("/").slice(0, -1) })), S.fl.cur); el.value = ""; return; }
   if (el.dataset.man != null && el.type === "file") { setManualFile(+el.dataset.man, el.files[0]); el.value = ""; return; }
@@ -4864,14 +5140,15 @@ document.addEventListener("drop", async e => {
   libUpload(list, dest);
 }, true);
 /* ドラッグ＆ドロップ：設定データ（#drop）、マニュアルの追加（#dropMan）、マニュアルの1行（.man-ed）に、ファイルを落とせる */
-const dropTarget = e => e.target.closest?.("#drop, #dropMan, .man-ed");
+const dropTarget = e => e.target.closest?.("#drop, #dropMan, .man-ed, #uzDrop");
 ["dragenter", "dragover"].forEach(ev => document.addEventListener(ev, e => {
   const d = dropTarget(e); if (!d) return; e.preventDefault(); d.classList.add("over");
 }));
 document.addEventListener("dragleave", e => { const d = dropTarget(e); if (d && !d.contains(e.relatedTarget)) d.classList.remove("over"); });
 document.addEventListener("drop", e => {
   const d = dropTarget(e); if (!d) return; e.preventDefault(); d.classList.remove("over");
-  if (d.id === "dropMan") addManualFiles(e.dataTransfer.files);
+  if (d.id === "uzDrop") { const f = e.dataTransfer.files[0]; if (f) uzOpen(f, f.name, false); }
+  else if (d.id === "dropMan") addManualFiles(e.dataTransfer.files);
   else if (d.classList.contains("man-ed")) setManualFile(+d.dataset.i, e.dataTransfer.files[0]);
   else addFiles(e.dataTransfer.files);
 });
