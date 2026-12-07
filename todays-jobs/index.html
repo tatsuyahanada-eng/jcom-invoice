@@ -242,6 +242,10 @@
     .chip.move { background: rgba(60, 255, 110, .16); color: #8dffae; border-color: rgba(60, 255, 110, .55); }
     .chip.purple { background: var(--purple-weak); color: var(--purple); border-color: rgba(177, 149, 255, .4); }
     .chip.danger { background: var(--danger-weak); color: var(--danger); border-color: rgba(255, 100, 121, .45); }
+    .job-time-btn { display: none; align-items: center; gap: 4px; margin-left: auto; padding: 4px 8px; border-radius: 8px; border: 1px dashed var(--gold-line); background: var(--warn-weak); color: var(--gold-text); font: inherit; font-family: var(--mono); font-weight: 800; font-size: 14px; white-space: nowrap; }
+    .job-time-btn svg { width: 15px; height: 15px; }
+    .editing .job-time-btn { display: inline-flex; }
+    .editing .job-time-ro { display: none; }
     .job-grip { flex: none; width: 34px; display: grid; place-items: center; color: var(--dim); }
     .job-grip svg { width: 20px; height: 20px; }
     .job-edit { display: none; flex: none; flex-direction: column; justify-content: center; gap: 6px; padding: 0 8px; }
@@ -861,6 +865,7 @@
       <details><summary>案件の操作</summary>
         <ul>
           <li>案件を長押ししてドラッグすると、順番を入れ替えられます。上の「編集」では、削除や↑↓での並べ替えができます。</li>
+          <li>順番を入れ替えると「時間も変更」のボタンが出ます。押すと、その案件の開始・終了の時間を直せます（例：4時の枠を上に持ってきて2時〜3時にする）。上の「編集」では、各案件の時間（金色の枠）をタップしても直せます。時間を直しても、カレンダーの予定は変わりません。</li>
           <li>カードの左の色：未着手＝蛍光青、移動中＝蛍光グリーン、完了＝銀。</li>
           <li>「次の訪問」が一番上に出ます。下の「前の日／今日へ／次の日」で日付を移動します。</li>
         </ul>
@@ -1479,7 +1484,8 @@
           <div class="job-head">
             <span class="job-num">${pad(i + 1)}</span>
             <span class="job-title">${esc(j.title || '(件名なし)')}</span>
-            <span class="job-time">${esc(time)}</span>
+            <span class="job-time job-time-ro">${esc(time)}</span>
+            <button class="job-time-btn" type="button" data-act="time" aria-label="時間を変更">${esc(time)}${icon('edit')}</button>
           </div>
           <div class="job-sub">
             ${j.location ? `<div class="job-addr">${icon('pin')}<span>${esc(j.location)}</span></div>` : ''}
@@ -2199,6 +2205,7 @@
     if (act) {
       const i = day.jobs.findIndex(j => j.id === id);
       if (act.dataset.act === 'del') { deleteJob(id); return; }
+      if (act.dataset.act === 'time') { editTimes(id); return; }
       if (act.dataset.act === 'up' && i > 0) { moveJob(i, i - 1); return; }
       if (act.dataset.act === 'down' && i < day.jobs.length - 1) { moveJob(i, i + 1); return; }
       return;
@@ -2207,11 +2214,37 @@
   });
   listEl.addEventListener('contextmenu', e => { if (e.target.closest('.job')) e.preventDefault(); });
 
-  function moveJob(from, to) {
+  function moveJob(from, to, withToast = true) {
     if (from === to) return;
     const [j] = day.jobs.splice(from, 1);
     day.jobs.splice(to, 0, j);
     saveDay(); render();
+    if (withToast) toast(`訪問順を ${from + 1} → ${to + 1} 番目に変更しました`, '時間も変更', () => editTimes(j.id));
+  }
+
+  // 順番を入れ替えたときに、その案件の開始・終了の時間もすぐ変えられるようにする（カレンダーの予定は変更しない）
+  async function editTimes(id) {
+    const j = findJob(id); if (!j) return;
+    const v = (iso) => (iso && !j.allDay ? hm(iso) : '');
+    const r = await askDialog({
+      title: '時間を変更',
+      body: `<p style="margin:0 0 8px;"><b>${esc(j.title || '案件')}</b><br><small style="color:var(--muted);">空にすると「時間未定」になります。カレンダーの予定そのものは変わりません。</small></p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><div><label class="fl" for="etStart">開始</label><input class="input" id="etStart" type="time" value="${esc(v(j.start))}"></div>
+        <div><label class="fl" for="etEnd">終了</label><input class="input" id="etEnd" type="time" value="${esc(v(j.end))}"></div></div>`,
+      buttons: [{ label: '保存', value: true, kind: 'primary' }, { label: 'キャンセル', value: false, kind: 'ghost' }],
+    });
+    if (r !== true) return;
+    const sv = $('#etStart').value, ev = $('#etEnd').value;
+    if (sv && ev && ev < sv) { toast('終了が開始より前になっています'); return; }
+    const nv = { start: timeToIso(sv), end: timeToIso(ev) };
+    ['start', 'end'].forEach(k => {
+      if (hm(j[k] || '') === hm(nv[k] || '') && !(j.allDay && nv[k])) return;
+      j[k] = nv[k];
+      if (!j.edited.includes(k)) j.edited.push(k);
+    });
+    if (j.allDay && (nv.start || nv.end)) { j.allDay = false; if (!j.edited.includes('allDay')) j.edited.push('allDay'); }
+    saveDay(); render();
+    toast('時間を変更しました');
   }
 
   /* ---- 長押しドラッグで並び替え ---- */
@@ -2282,7 +2315,6 @@
       setTimeout(() => { suppressClick = false; }, 350);
       if (from !== to) {
         moveJob(from, to);
-        toast(`訪問順を ${from + 1} → ${to + 1} 番目に変更しました`);
       }
     }
     function start(e, x, y) {
