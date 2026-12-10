@@ -884,7 +884,7 @@
       </details>
       <details><summary>ETC・駐車場代（精算チェック）</summary>
         <ul>
-          <li>ETCは、初期値が「使わない」です。使ったときだけ、詳細の「ETC」で行き・帰りを「利用した」にして、料金を入れます。区間などのメモも残せます。</li>
+          <li>ETCは、初期値が「使わない」です。使ったときだけ、詳細の「ETC」（初めは閉じています。見出しをタップすると開きます）で行き・帰りを「利用した」にして、料金を入れます。区間などのメモも残せます。</li>
           <li>駐車場代も、詳細の「駐車場」に入れられます。トップの売上パネルに、ETC合計・駐車場代合計が出ます。</li>
         </ul>
       </details>
@@ -1509,8 +1509,14 @@
     return `税込み ${yen(t.inc)}（税抜き ${yen(t.ex)} ／ 消費税 ${yen(t.tax)}）`;
   }
 
+  // ETCの欄の開閉（既定は閉じる。詳細を開くたびに閉じた状態から。閉じていても見出しに使用状況を出す）
+  let etcOpen = false;
+  function etcSummary(j) {
+    const e = etcOf(j), u = [e.go === 'yes' ? '行' : '', e.back === 'yes' ? '帰' : ''].filter(Boolean).join('・');
+    return u ? `<span class="ok">利用 ${u}</span>` : '<span class="muted">使わない</span>';
+  }
   function openDetail(id) {
-    if (openId !== id) rpOpenSel = null;
+    if (openId !== id) { rpOpenSel = null; etcOpen = false; }
     openId = id;
     renderDetail();
     openSheet('#detailSheet');
@@ -1618,11 +1624,11 @@
         <div class="maprow">
           <div class="mapgrp">
             <button class="mapbtn" type="button" data-map="google" data-mode="app" title="アプリで開く"><span class="logo g">G</span>Google</button>
-            <button class="webbtn" type="button" data-map="google" data-mode="web" title="ブラウザで開く">${icon('globe')}Web</button>
+            <button class="webbtn" type="button" data-map="google" data-mode="web" title="ブラウザで開く">Web</button>
           </div>
           <div class="mapgrp">
             <button class="mapbtn" type="button" data-map="yahoo" data-mode="app" title="アプリで開く"><span class="logo y">Y!</span>Yahoo!</button>
-            <button class="webbtn" type="button" data-map="yahoo" data-mode="web" title="ブラウザで開く">${icon('globe')}Web</button>
+            <button class="webbtn" type="button" data-map="yahoo" data-mode="web" title="ブラウザで開く">Web</button>
           </div>
         </div>` : ''}
         <div class="xaddr">
@@ -1707,14 +1713,18 @@
         <p class="help" id="dPhotoList">${(j.photos || []).length ? '保存した写真：' + (j.photos || []).map(x => esc(x.name)).join('、') : 'スマホの「ピクチャ」内の「TodaysJobs」フォルダに保存されます。'}</p>
       </div>
 
-      <div class="card">
-        <h3>${icon('car')}ETC（交通費の精算チェック）<span class="saved" data-saved="etc">保存しました</span></h3>
+      <div class="card rp-card${etcOpen ? ' open' : ''}" id="etcCard">
+        <button class="rp-toggle" type="button" data-etc-toggle="1" aria-expanded="${etcOpen}">
+          ${icon('car')}<b>ETC（交通費の精算）</b><span class="rp-sum">${etcSummary(j)}</span><span class="rp-chev">${icon('down')}</span>
+        </button>
+        ${etcOpen ? `<div class="rp-body"><span class="saved" data-saved="etc">保存しました</span>
         ${[['go', '行き'], ['back', '帰り']].map(([k, l]) => `<div class="etc-row"><div class="etc-lb">${l}</div><div class="seg c2" data-group="etc-${k}">
           ${Object.entries(ETC_OPT).map(([v, o]) => `<button type="button" data-val="${v}" data-tone="${o.tone}" aria-pressed="${etcOf(j)[k] === v}">${o.label}</button>`).join('')}
         </div></div>${etcOf(j)[k] === 'yes' ? `<div class="etc-fee"><label class="fl" for="dEtcFee-${k}">${l}のETC料金（円）</label><input class="input fee-in" id="dEtcFee-${k}" data-etcfee="${k}" type="text" inputmode="numeric" placeholder="例: 800" value="${feeNum(etcOf(j)[k + 'Fee']) || ''}"></div>` : ''}`).join('')}
         <label class="fl" for="dEtcNote" style="margin-top:12px;">メモ（区間・IC名など・任意）</label>
         <input class="input" id="dEtcNote" type="text" placeholder="例: 首都高 川口線 〜 外環 600円" value="${esc(etcOf(j).note)}">
         <p class="help">初期値は「使わない」です。ETCを使ったときだけ「利用した」にして、料金を入れてください（精算の確認用）。</p>
+        </div>` : ''}
       </div>
 
       <div class="card">
@@ -1767,7 +1777,7 @@
     $('#dPhotoPick').addEventListener('click', photoAction('pickPhoto', 'ファイルの取り込みは、Androidアプリ版で使えます'));
     const etcNote = $('#dEtcNote');
     const saveEtcNote = debounce(() => { j.etc = etcOf(j); j.etc.note = etcNote.value; saveDay(); flash('etc'); }, 400);
-    etcNote.addEventListener('input', saveEtcNote);
+    if (etcNote) etcNote.addEventListener('input', saveEtcNote);
     const saleIn = $('#dSale');
     const saveSale = debounce(() => {
       const n = parseInt(String(saleIn.value).normalize('NFKC').replace(/[^0-9]/g, ''), 10);
@@ -1813,6 +1823,7 @@
   });
   $('#dBody').addEventListener('click', async (e) => {
     const j = findJob(openId); if (!j) return;
+    if (e.target.closest('[data-etc-toggle]')) { etcOpen = !etcOpen; renderDetail(); return; }
     if (e.target.closest('[data-rp-toggle]')) { rpOpenSel = !rpIsOpen(j); renderDetail(); return; }
     const segBtn = e.target.closest('.seg button');
     if (segBtn) {
