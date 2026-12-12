@@ -1,2 +1,5 @@
 MusicLyrics/
 *.zip
+
+# 社外秘：各部署の連絡先（サーバー用ZIPにだけ入れる。GitHubには上げない）
+sim-lock-check/contacts.js

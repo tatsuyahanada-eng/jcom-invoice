@@ -252,6 +252,58 @@
   #jcOut .jsum .n0 { color: #7a838d; font-weight: 400; }
   #jcOut ul { margin: 4px 0 8px; padding-left: 18px; }
   #jcOut li { margin: 2px 0; font-size: 12.5px; }
+  /* ---------- 連絡先・コープ ---------- */
+  .ctwrap { display: grid; gap: 12px; }
+  .ctsearch { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--accent-deep); background: var(--well); position: sticky; top: 0; z-index: 5; }
+  .ctsearch .pr { font-family: var(--mono); color: var(--accent); }
+  .ctsearch input { flex: 1; min-width: 0; background: none; border: 0; color: var(--strong); font: inherit; font-size: 16px; outline: none; }
+  .ctclear { border: 0; background: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+  #ctQ::-webkit-search-cancel-button { display: none; }
+  body[data-tab="contact"] .top .search { display: none; }
+  .ctnote { font-size: 11.5px; color: var(--amber); line-height: 1.6; }
+  .cthits { font-size: 12px; color: var(--muted); } .cthits b { color: var(--accent); font-size: 16px; }
+  .telbtn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--accent-deep); background: rgba(223, 255, 79, .08); color: var(--accent); font-family: var(--mono); font-weight: 700; font-size: 14px; text-decoration: none; white-space: nowrap; min-height: 36px; }
+  .telbtn svg { width: 15px; height: 15px; flex: none; }
+  .telbtn small { font-family: inherit; font-size: 11px; color: var(--muted); font-weight: 400; }
+  .telbtn:hover { background: rgba(223, 255, 79, .16); }
+  .mailbtn { font-size: 13px; color: var(--accent); word-break: break-all; }
+  .desks, .forms { display: grid; gap: 10px; }
+  @media (min-width: 900px) { html.pc .desks, html.pc .forms { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); } }
+  .desk, .form { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--well); }
+  .form.must { border-color: rgba(255, 179, 92, .6); }
+  .dn, .fn { font-weight: 800; color: var(--strong); font-size: 14.5px; margin-bottom: 6px; }
+  .dp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .da { font-size: 12px; color: var(--ink); margin-top: 6px; line-height: 1.6; }
+  .fw { font-size: 12.5px; color: var(--muted); } .fw a { color: var(--accent); font-weight: 700; }
+  .du { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--ink); line-height: 1.6; }
+  .ctg { margin: 4px 0 8px; }
+  .cclist { display: grid; }
+  .ccg { margin: 10px 0 4px; font-size: 12px; font-weight: 800; color: var(--accent); letter-spacing: .04em; }
+  .cc { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding: 7px 2px; border-bottom: 1px solid var(--line); }
+  .ccn { font-size: 13.5px; font-weight: 700; color: var(--strong); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+  .cch { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 10px; color: var(--amber); border: 1px solid rgba(255, 179, 92, .5); }
+  .ccnote { font-size: 11px; color: var(--muted); font-weight: 400; }
+  .ccarea { display: grid; gap: 6px; width: 100%; }
+  .car2 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; font-size: 12.5px; color: var(--ink); padding-left: 10px; border-left: 2px solid var(--line-strong); }
+  .ctcoop .ctwarn { margin: 0 0 8px; font-size: 13px; color: #8a4b00; font-weight: 700; line-height: 1.6; }
+  .ctcoop .telbtn { color: #2c2f34; border-color: #2c2f34; background: #fff; padding: 2px 8px; min-height: 0; font-size: 13px; }
+  .cooplist { display: grid; gap: 6px; margin-bottom: 8px; }
+  .coop { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: center; padding: 6px 10px; border-radius: 8px; background: #f1f3f5; }
+  .coop .cn { grid-row: 1 / 3; font-family: var(--mono); font-size: 22px; color: #1c1f23; }
+  .coop .cnm { font-weight: 800; color: #1c1f23; } .coop .ca { font-size: 12px; color: #55606b; }
+  .ctcoop .cooplist { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 6px; }
+  @media (min-width: 900px) { html.pc .ctcoop .cooplist { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .ctcoop .coop { padding: 4px 8px; gap: 0 8px; }
+  .ctcoop .coop .cn { font-size: 17px; }
+  .ctcoop .coop .cnm { font-size: 12.5px; line-height: 1.35; }
+  .coopco { grid-column: 1 / -1; margin: 8px 0 2px; font-size: 12px; font-weight: 800; color: #2c2f34; border-bottom: 2px solid #2c2f34; padding-bottom: 2px; }
+  .coop .cn { min-width: 2.6em; text-align: center; }
+  .coop .ca small { display: block; color: #8a4b00; }
+  .csp { display: inline-block; margin: 2px 4px 0 0; padding: 0 6px; border-radius: 4px; border: 1px solid #b9bfc7; color: #2c2f34; font-size: 12px; }
+  .csp.on { background: #2c2f34; color: #dfff4f; border-color: #2c2f34; }
+  .coopsrc { font-size: 11px; color: #7a838d; margin: 2px 0 6px; }
+  .ctempty { color: var(--muted); font-size: 13px; }
+  .ctsrc { font-size: 11px; color: var(--faint); line-height: 1.6; }
   /* SIM種別（物理SIM／eSIM）。eSIMのみは赤紫の塗りつぶしで強調 */
   :root { --esim: #e879f9; --esim-bg: rgba(232, 121, 249, .16); }
   .rtable td.car { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
@@ -729,6 +781,7 @@
   <div class="top">
     <div class="toptabs" role="tablist" aria-label="表示切替">
       <button class="tab" role="tab" data-tab="search" aria-selected="true">機種検索</button>
+      <button class="tab" role="tab" data-tab="contact" aria-selected="false">連絡先・コープ</button>
       <button class="tab" role="tab" data-tab="table" aria-selected="false">一覧表</button>
       <button class="tab" role="tab" data-tab="mail" aria-selected="false">メール持ち運び</button>
       <button class="tab" role="tab" data-tab="guide" aria-selected="false">確認の基本</button>
@@ -765,6 +818,7 @@
 
   <nav class="side" aria-label="メニュー">
     <button class="nav" data-tab="search" aria-selected="true"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></span><span class="t">機種検索</span><kbd>F1</kbd></button>
+    <button class="nav" data-tab="contact" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg></span><span class="t">連絡先</span><kbd>F6</kbd></button>
     <button class="nav" data-tab="table" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"></rect><path d="M3 10h18M9 4v16"></path></svg></span><span class="t">一覧表</span><kbd>F2</kbd></button>
     <button class="nav" data-tab="mail" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"></rect><path d="M3 7l9 6 9-6"></path></svg></span><span class="t">メール</span><kbd>F3</kbd></button>
     <button class="nav" data-tab="guide" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7v.01"></path></svg></span><span class="t">確認の基本</span><kbd>F4</kbd></button>
@@ -793,6 +847,7 @@
     <section id="view-mail" class="view" hidden></section>
     <section id="view-guide" class="view" hidden></section>
     <section id="view-qr" class="view" hidden></section>
+    <section id="view-contact" class="view" hidden></section>
 
     <p class="foot">※ 本ツールはサンプルです。2026年9月時点の現場用リファレンス資料をもとに作成しています。発売時期はおおよそ、表示名はOS・機種で異なる場合があります。料金・受付条件・URLは変更されることがあるため、最終判断とお客さまへの案内は各社公式情報で確認してください。</p>
   </main>
@@ -806,6 +861,7 @@
 <script src="data.js"></script>
 <script src="jcom_ref.js"></script>
 <script src="jcom_lib.js"></script>
+<script src="contacts.js"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
   // ---------- ログイン（管理者／一般ユーザー） ----------
@@ -1474,6 +1530,74 @@
     mountQR(el);
   }
 
+
+  /* ---------- 連絡先・コープ番号（各部署への連絡先と検索、エリア→コープ番号） ---------- */
+  const ct = { q: "", g: "all" };
+  const cnorm = s => (s || "").normalize("NFKC").toLowerCase().replace(/[\s\-ー‐－・()（）]/g, "");
+  const telLink = (tel, label) => `<a class="telbtn" href="tel:${tel.replace(/[^0-9+]/g, "")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg><span class="tn">${esc(tel)}</span>${label ? `<small>${esc(label)}</small>` : ""}</a>`;
+  function renderContacts() {
+    const box = $("#view-contact");
+    if (typeof CC_LIST === "undefined") { box.innerHTML = `<div class="card"><h2>連絡先・コープ番号</h2><p>連絡先データ（contacts.js）はサーバー版にだけ収録しています（社外秘のため、この環境には入っていません）。サーバーに設置したアプリで開いてください。</p></div>`; return; }
+    if (!box.dataset.ready) {
+      box.innerHTML = `<div class="ctwrap">
+        <div class="ctsearch"><span class="pr">&gt;_</span><input id="ctQ" type="search" placeholder="部署名・用件・電話番号・エリア・コープ番号で検索（例：稼働調整、川越、76）" autocomplete="off" aria-label="連絡先とコープ番号を検索"><button type="button" id="ctClear" class="ctclear" aria-label="クリア">×</button></div>
+        <div class="ctnote">社外秘：お客さま非公開窓口です。お客さまに番号を伝えたり画面を見せたりしないでください。営業時間の記載がない窓口は 9:00〜18:00。番号はタップで発信。</div>
+        <div id="ctBody"></div></div>`;
+      box.dataset.ready = "1";
+      $("#ctQ").addEventListener("input", e => { ct.q = e.target.value; renderCtBody(); });
+      $("#ctClear").addEventListener("click", () => { ct.q = ""; $("#ctQ").value = ""; $("#ctQ").focus(); renderCtBody(); });
+      box.addEventListener("click", e => { const b = e.target.closest("[data-ctg]"); if (b) { ct.g = b.dataset.ctg; renderCtBody(); } });
+    }
+    renderCtBody();
+  }
+  function renderCtBody() {
+    const terms = cnorm(ct.q) ? ct.q.normalize("NFKC").split(/\s+/).map(cnorm).filter(Boolean) : [];
+    const hit = text => terms.every(t => cnorm(text).includes(t));
+    const searching = terms.length > 0;
+    // コープ番号
+    const coops = COOPS.filter(c => !searching || hit([c.coop, c.name, c.co, ...(c.areas || []), ...(c.split || []).flat()].join(" ")));
+    // 局内で番号が分かれる場合、検索語に合う地域の番号を目立たせる
+    const coopRow = c => {
+      const sp = (c.split || []).map(([a, n]) => `<span class="csp${searching && terms.some(t => cnorm(a).includes(t) || t.includes(cnorm(a))) ? " on" : ""}">${esc(a)}＝<b>${esc(n)}</b></span>`).join("");
+      return `<div class="coop"><b class="cn">${esc(c.coop)}</b><span class="cnm">${esc(c.name)}</span>${sp || c.note ? `<span class="ca">${sp}${c.note ? `<small>※${esc(c.note)}</small>` : ""}</span>` : ""}</div>`;
+    };
+    let lastCo = "";
+    const coopRows = coops.map(c => { const head = c.co !== lastCo ? `<div class="coopco">${esc(c.co)}</div>` : ""; lastCo = c.co; return head + coopRow(c); }).join("");
+    const coopCard = `<section class="card entry ctcoop"><h2>コープ番号検索（HOUSE ID の先頭2桁）</h2>
+      ${COOPS.length ? (coops.length ? `<div class="cooplist">${coopRows}</div>`
+          : `<p class="ctempty">「${esc(ct.q)}」に当てはまるコープはありません。</p>`)
+        : `<p class="ctwarn">コープ番号の一覧はまだ登録されていません（いただいた資料に一覧が無いため）。一覧をいただければ、エリア名・局名で検索できるようにします。</p>`}
+      ${typeof COOP_SOURCE !== "undefined" ? `<div class="coopsrc">出典：${esc(COOP_SOURCE)}</div>` : ""}
+      <ul class="notes"><li>HOUSE ID の形式：<b>コープ番号2桁-お客さま番号8桁</b>（例：XX-12345678）</li>
+        <li>機器トラブル等で分からないとき：<b>稼働調整</b>に問い合わせ ${(CONTACT_DESKS.find(d => d.id === "kado") || { phones: [] }).phones.map(p => telLink(p.tel)).join("")}</li>
+        <li>ヘルプ等の局跨ぎ：ザクア版FieldService「詳細」→ スタッフ向けコメント（希望内容）欄</li></ul></section>`;
+    // 窓口
+    const desks = CONTACT_DESKS.filter(d => !searching || hit([d.name, ...(d.uses || []), ...(d.phones || []).map(p => p.tel + " " + p.label), d.mail, d.address].join(" ")));
+    const deskCard = desks.length ? `<section class="card"><h2>電話で連絡する窓口</h2><div class="desks">${desks.map(d => `<div class="desk">
+        <div class="dn">${esc(d.name)}</div>
+        <div class="dp">${d.phones.map(p => telLink(p.tel, p.label)).join("")}${d.mail ? `<a class="mailbtn" href="mailto:${esc(d.mail)}">${esc(d.mail)}</a>` : ""}</div>
+        ${d.address ? `<div class="da">${esc(d.address)}</div>` : ""}
+        <ul class="du">${d.uses.map(u => `<li>${esc(u)}</li>`).join("")}</ul></div>`).join("")}</div></section>` : "";
+    const routeCard = !searching ? `<section class="card"><h2>迷ったときの基本ルート（連携・オーダー関連）</h2><ol class="flow">${CONTACT_ROUTE.map(r => `<li><b>${esc(r.step)}</b>${esc(r.text)}</li>`).join("")}</ol></section>` : "";
+    const forms = CONTACT_FORMS.filter(f => !searching || hit([f.name, f.where, ...(f.uses || [])].join(" ")));
+    const formCard = forms.length ? `<section class="card"><h2>フォーム・ケースで連絡するもの</h2><div class="forms">${forms.map(f => `<div class="form${f.must ? " must" : ""}">
+        <div class="fn">${esc(f.name)}</div><div class="fw">${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">フォームを開く ↗</a>` : esc(f.where)}</div>
+        <ul class="du">${f.uses.map(u => `<li>${esc(u)}</li>`).join("")}</ul></div>`).join("")}</div></section>` : "";
+    // CC一覧
+    const ccText = c => [c.g, c.name, c.tel, c.hours, c.note, ...(c.area || []).map(a => a.a + " " + a.to + " " + a.tel)].join(" ");
+    const ccs = CC_LIST.filter(c => (ct.g === "all" || c.g === ct.g) && (!searching || hit(ccText(c))));
+    const gchips = `<div class="chips scroll ctg"><button class="chip" data-ctg="all" aria-pressed="${ct.g === "all"}">すべて</button>${CC_GROUPS.map(g => `<button class="chip" data-ctg="${g}" aria-pressed="${ct.g === g}">${g}</button>`).join("")}</div>`;
+    let lastG = "";
+    const ccRows = ccs.map(c => { const head = c.g !== lastG ? `<div class="ccg">■ ${esc(c.g)}</div>` : ""; lastG = c.g;
+      return head + `<div class="cc"><div class="ccn">${esc(c.name)}${c.note ? `<small class="ccnote">※${esc(c.note)}</small>` : ""}${c.hours ? `<small class="cch">${esc(c.hours)}</small>` : ""}</div>
+        ${c.tel ? telLink(c.tel) : `<div class="ccarea">${c.area.map(a => `<div class="car2"><span>${esc(a.a)} → ${esc(a.to)}</span>${telLink(a.tel)}</div>`).join("")}</div>`}</div>`; }).join("");
+    const ccCard = `<section class="card"><h2>CC連絡先一覧（申し送りコメントのCC名で検索）</h2>${gchips}
+      ${ccs.length ? `<div class="cclist">${ccRows}</div>` : `<p class="ctempty">該当するCCはありません。</p>`}</section>`;
+    const n = desks.length + forms.length + ccs.length + coops.length;
+    $("#ctBody").innerHTML = (searching ? `<div class="cthits"><b>${n}</b> 件ヒット</div>` : "") + coopCard + deskCard + routeCard + formCard + ccCard +
+      `<div class="ctsrc">出典：${CONTACT_SOURCE.docs.map(esc).join("／")}</div>`;
+  }
+
   /* ---------- guide view ---------- */
   function renderGuide() {
     const steps = [
@@ -1568,6 +1692,7 @@
     if (t === "mail") renderMailView();
     if (t === "guide") renderGuide();
     if (t === "qr") renderQrView();
+    if (t === "contact") renderContacts();
   }
 
   function openDevice(id, vc) {
@@ -1680,7 +1805,7 @@
   document.addEventListener("keydown", e => {
     if (e.key === "/" && document.activeElement !== $("#q")) { e.preventDefault(); $("#q").focus(); }
     // F1〜F5 でメニュー切替（PCモニター向け）
-    const fk = { F1: "search", F2: "table", F3: "mail", F4: "guide", F5: "qr" }[e.key];
+    const fk = { F1: "search", F2: "table", F3: "mail", F4: "guide", F5: "qr", F6: "contact" }[e.key];
     if (fk) { e.preventDefault(); setTab(fk); window.scrollTo({ top: 0 }); $(".main").scrollTop = 0; }
     if (e.key === "Escape" && $("#detailSlot").dataset.open === "true" && isSP()) {
       $("#detailSlot").dataset.open = "false"; document.body.classList.remove("lock");

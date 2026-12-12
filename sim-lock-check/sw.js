@@ -1,7 +1,7 @@
 // SMARTPHONE SHIFT CHECK TOOL — サービスワーカー
 // アプリ本体一式をキャッシュし、オフラインでも起動・閲覧できるようにする。
 // キャッシュ名のバージョンを上げると、次回アクセス時に新しいキャッシュへ切り替わる。
-const CACHE_NAME = "sim-lock-check-v28";
+const CACHE_NAME = "sim-lock-check-v29";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -22,7 +22,7 @@ const APP_SHELL = [
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_SHELL))
+      .then(cache => cache.addAll(APP_SHELL).then(() => cache.add("./contacts.js").catch(() => {})))   // 連絡先（社外秘）はサーバー版にだけあるファイルなので、無くても失敗にしない
       .then(() => self.skipWaiting())
   );
 });

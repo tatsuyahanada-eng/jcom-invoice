@@ -45,3 +45,9 @@ node tools/jcom_compare.js                          # → jcom_ref.js（詳細�
 
 サーバー側の条件：PHP（cURL または allow_url_fopen）が動くこと、`jcom_ref.js` と `data/` にPHPから書き込めること。
 `api/jcom.php` の管理者パスワード確認はサーバー側で行います（パスワードを変えるときは `ADMIN_HASH` を `sha256('psc-v1:admin:新パスワード')` に更新し、`index.html` の `AUTH_USERS` も同じ値に更新）。
+
+## 連絡先・コープ番号（「連絡先」タブ）
+- データは `contacts.js`（各部署の連絡先・CC連絡先一覧・フォーム、コープ番号 `COOPS`）。**社外秘のため `.gitignore` でGitHubには上げない**。サーバー用ZIPにだけ入れる
+- `contacts.js` が無い環境（GitHub上・アーティファクト版）では、連絡先タブに「サーバー版にだけ収録」と表示される
+- コープ番号は一覧の受領待ち。`COOPS` に `{ coop: "00", name: "局名", areas: ["市区町村", ...] }` を追加すると、検索欄で局名・エリアから引ける
+- 連絡先の元資料を更新したら `contacts.js` を直し、`CONTACT_SOURCE.updated` を更新する
