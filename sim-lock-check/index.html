@@ -1533,14 +1533,27 @@
 
   /* ---------- 連絡先・コープ番号（各部署への連絡先と検索、エリア→コープ番号） ---------- */
   const ct = { q: "", g: "all" };
-  const cnorm = s => (s || "").normalize("NFKC").toLowerCase().replace(/[\s\-ー‐－・()（）]/g, "");
+  // 検索の正規化：全角半角・大小文字・記号をそろえ、カタカナはひらがなに（「カドウ」「かどう」どちらでも当たる）
+  const cnorm = s => (s || "").normalize("NFKC").toLowerCase().replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60)).replace(/[\s\-ー‐－・()（）]/g, "");
+  // 名前の読み（漢字の部署名・地名をひらがなでも引けるように）
+  const CT_YOMI = { 稼働調整: "かどうちょうせい", 解約相談: "かいやくそうだん", 管理会社: "かんりがいしゃ", 価格改定: "かかくかいてい", 特設: "とくせつ", 機器回収: "ききかいしゅう",
+    夜間: "やかん", 取次: "とりつぎ", 全国: "ぜんこく", 場外: "じょうがい", 運用: "うんよう", 企画: "きかく", 相談窓口: "そうだんまどぐち", 送付先: "そうふさき", 紙起票: "かみきひょう",
+    案件報告: "あんけんほうこく", 申請: "しんせい", 作業: "さぎょう", 依頼: "いらい", 発送: "はっそう", 台帳: "だいちょう", 交通費: "こうつうひ", 欠勤: "けっきん", 事故: "じこ",
+    ディスパッチ: "dispatch", ザクア: "zaqa", カスタマー: "customer", 札幌: "さっぽろ", 山形: "やまがた", 仙台: "せんだい", 宮城: "みやぎ", 埼玉: "さいたま", 浦和: "うらわ", 関東: "かんとう",
+    文京: "ぶんきょう", 池袋: "いけぶくろ", 横浜: "よこはま", 湘南: "しょうなん", 関西: "かんさい", 大阪: "おおさか", 難波: "なんば", 京橋: "きょうばし", 九州: "きゅうしゅう", 博多: "はかた",
+    福岡: "ふくおか", 高知: "こうち", 群馬: "ぐんま", 川口: "かわぐち", 戸田: "とだ", 熊谷: "くまがや", 深谷: "ふかや", 越谷: "こしがや", 春日部: "かすかべ", 県央: "けんおう", 草加: "そうか",
+    東上: "とうじょう", 川越: "かわごえ", 所沢: "ところざわ", 千葉: "ちば", 市川: "いちかわ", 浦安: "うらやす", 木更津: "きさらづ", 東葛: "とうかつ", 葛飾: "かつしか", 東関東: "ひがしかんとう",
+    船橋: "ふなばし", 習志野: "ならしの", 土浦: "つちうら", 茨城: "いばらき", 東京: "とうきょう", 足立: "あだち", 板橋: "いたばし", 江戸川: "えどがわ", 大田: "おおた", 墨田: "すみだ",
+    台東: "たいとう", 世田谷: "せたがや", 中野: "なかの", 港: "みなと", 新宿: "しんじゅく", 多摩: "たま", 調布: "ちょうふ", 東エリア: "ひがしえりあ", 南エリア: "みなみえりあ",
+    Foonz: "ふーんず", SIMPLATT: "しんぷらっと", SANGO: "さんご", Wiz: "うぃず", WEB: "うぇぶ", NET: "ねっと", TV: "てれび", WOW: "わう", CHAT: "ちゃっと", OPS: "おぷす", MVNO: "えむぶいえぬおー", CRM: "しーあーるえむ", CSR: "しーえすあーる" };
+  const yomiOf = text => { let y = ""; for (const k in CT_YOMI) if ((text || "").includes(k)) y += " " + CT_YOMI[k]; return y; };
   const telLink = (tel, label) => `<a class="telbtn" href="tel:${tel.replace(/[^0-9+]/g, "")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg><span class="tn">${esc(tel)}</span>${label ? `<small>${esc(label)}</small>` : ""}</a>`;
   function renderContacts() {
     const box = $("#view-contact");
     if (typeof CC_LIST === "undefined") { box.innerHTML = `<div class="card"><h2>連絡先・コープ番号</h2><p>連絡先データ（contacts.js）はサーバー版にだけ収録しています（社外秘のため、この環境には入っていません）。サーバーに設置したアプリで開いてください。</p></div>`; return; }
     if (!box.dataset.ready) {
       box.innerHTML = `<div class="ctwrap">
-        <div class="ctsearch"><span class="pr">&gt;_</span><input id="ctQ" type="search" placeholder="部署名・用件・電話番号・エリア・コープ番号で検索（例：稼働調整、川越、76）" autocomplete="off" aria-label="連絡先とコープ番号を検索"><button type="button" id="ctClear" class="ctclear" aria-label="クリア">×</button></div>
+        <div class="ctsearch"><span class="pr">&gt;_</span><input id="ctQ" type="search" placeholder="名前・用件・電話番号・エリア・コープ番号で検索（例：かどう、ディスパッチ、かわごえ、76）" autocomplete="off" aria-label="連絡先とコープ番号を検索"><button type="button" id="ctClear" class="ctclear" aria-label="クリア">×</button></div>
         <div class="ctnote">社外秘：お客さま非公開窓口です。お客さまに番号を伝えたり画面を見せたりしないでください。営業時間の記載がない窓口は 9:00〜18:00。番号はタップで発信。</div>
         <div id="ctBody"></div></div>`;
       box.dataset.ready = "1";
@@ -1552,7 +1565,7 @@
   }
   function renderCtBody() {
     const terms = cnorm(ct.q) ? ct.q.normalize("NFKC").split(/\s+/).map(cnorm).filter(Boolean) : [];
-    const hit = text => terms.every(t => cnorm(text).includes(t));
+    const hit = text => { const t2 = cnorm(text + " " + yomiOf(text)); return terms.every(t => t2.includes(t)); };
     const searching = terms.length > 0;
     // コープ番号
     const coops = COOPS.filter(c => !searching || hit([c.coop, c.name, c.co, ...(c.areas || []), ...(c.split || []).flat()].join(" ")));
@@ -1594,7 +1607,9 @@
     const ccCard = `<section class="card"><h2>CC連絡先一覧（申し送りコメントのCC名で検索）</h2>${gchips}
       ${ccs.length ? `<div class="cclist">${ccRows}</div>` : `<p class="ctempty">該当するCCはありません。</p>`}</section>`;
     const n = desks.length + forms.length + ccs.length + coops.length;
-    $("#ctBody").innerHTML = (searching ? `<div class="cthits"><b>${n}</b> 件ヒット</div>` : "") + coopCard + deskCard + routeCard + formCard + ccCard +
+    // 検索中にコープが1件も当たらないときは、コープ欄を出さない（窓口・CCの結果を上に）
+    const coopShown = searching && COOPS.length && !coops.length ? "" : coopCard;
+    $("#ctBody").innerHTML = (searching ? `<div class="cthits"><b>${n}</b> 件ヒット</div>` : "") + coopShown + deskCard + routeCard + formCard + ccCard +
       `<div class="ctsrc">出典：${CONTACT_SOURCE.docs.map(esc).join("／")}</div>`;
   }
 
