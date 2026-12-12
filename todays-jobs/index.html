@@ -363,7 +363,9 @@
     .mapbtn .logo.y { background: #ff0033; }
     .webbtn { flex: none; min-height: 34px; border: 1px solid var(--line-2); border-radius: 8px; background: rgba(18, 33, 54, .6); font-size: 11.5px; font-weight: 700; color: var(--cyan); display: flex; align-items: center; justify-content: center; gap: 3px; padding: 4px 8px; }
     .webbtn svg { width: 13px; height: 13px; }
-    .nearrow { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 6px; margin-top: 8px; }
+    .nearrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .nearrow .nearbtn { flex: 1 1 auto; }
+    .nearbtn.add { flex: 0 0 auto; color: var(--muted); }
     .nearbtn { min-height: 36px; border: 1px dashed var(--line-2); border-radius: 8px; background: rgba(18, 33, 54, .6); color: var(--ink-2, #CFD2D5); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 4px 6px; white-space: nowrap; }
     .nearbtn svg { width: 14px; height: 14px; color: var(--ok); flex: none; }
     .nearbtn:active { background: rgba(208, 210, 212, .25); transform: scale(.96); }
@@ -883,7 +885,7 @@
           <li>「開始・終了の連絡」では、案件ごとに開始と終了をそれぞれ「なし／電話／Mail／フォーム」から選べます。電話は電話先を入れて発信（前回の番号を覚えます）、Mailは定型文、フォームは「連携アプリ」のURLを開きます。連絡したら「連絡をした」を押すと時刻つきで記録され、カードに「開始電話 済」などが出ます。終了の連絡が残ったまま「完了」にすると、お知らせが出ます。この枠は住所の下にあり、見出しをタップすると開閉します（連絡方法を指定した案件では開いた状態で表示。閉じていても、選んだ方法と済みかどうかが見出しに出ます）。</li>
           <li>まだ記録していない開始・終了の連絡やフォーム報告がある案件で「完了」を押すと、「連絡・報告の確認」が出ます。済んだものにチェックを入れて「記録して完了」を押すと、時刻つきで記録して完了に、「まだ」なら完了になりません。</li>
           <li>詳細画面の住所の文字をタップすると、住所をコピーできます（「住所コピー」ボタンと同じ）。</li>
-          <li>住所の欄の「コンビニ」「駐車場」「コインパーキング」を押すと、その住所の周辺を Googleマップで検索します（Googleマップのアプリがあればアプリで開きます）。</li>
+          <li>住所の欄の「コンビニ」「コインパーキング」などを押すと、その住所の周辺を Googleマップで検索します（Googleマップのアプリがあればアプリで開きます）。「＋ 追加」で、ガソリンスタンドなど探したいものを増やせます。削除・並べ替えは設定の「周辺検索のボタン」で。</li>
           <li>本文やメモの中の電話番号は、タップすると電話アプリが開きます。</li>
         </ul>
       </details>
@@ -974,6 +976,12 @@
         <div class="tx">完了済みの案件をルートから除外</div>
         <label class="switch"><input type="checkbox" id="sSkipDone" checked><span></span></label>
       </div>
+    </div>
+    <div class="card">
+      <h3><span data-icon="pin"></span>周辺検索のボタン</h3>
+      <p class="help" style="margin:0 0 8px;">案件の住所の下に並ぶボタンです。押すと、住所の周辺をその言葉でGoogleマップ検索します。</p>
+      <ul class="linklist" id="nearList"></ul>
+      <button class="btn sm secondary" id="nearAdd" type="button" style="margin-top:8px;">＋ 項目を追加（例: ガソリンスタンド）</button>
     </div>
     <div class="card">
       <h3><span class="yen">¥</span>売上（任意）</h3>
@@ -1115,6 +1123,7 @@
     image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/>',
     camera: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
     store: '<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M10 20v-5h4v5"/>',
+    fuel: '<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12"/><path d="M4 10h10"/><path d="M14 8h2l3 3v7a1.5 1.5 0 0 1-3 0v-3h-2"/>',
     parkp: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/>',
     car: '<path d="M5 17h14v-5l-2-5H7l-2 5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/><path d="M5 12h14"/>',
     note: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
@@ -1639,7 +1648,8 @@
           </div>
         </div>
         <div class="nearrow">
-          ${NEARBY.map(([k, l, ic]) => `<button class="nearbtn" type="button" data-near="${k}">${icon(ic)}${l}</button>`).join('')}
+          ${nearbyList().map((w, i) => `<button class="nearbtn" type="button" data-near="${i}">${icon(nearIcon(w))}${esc(w)}</button>`).join('')}
+          <button class="nearbtn add" type="button" data-near-add="1" aria-label="周辺検索の項目を追加">${icon('plus')}追加</button>
         </div>` : ''}
         <div class="xaddr">
           ${(j.extra || []).map((x, i) => `<div class="xrow">
@@ -1903,6 +1913,7 @@
     if (rpCall && rpCall.classList.contains('disabled')) { e.preventDefault(); toast('電話先の番号を入れてください'); return; }
     const nearBtn = e.target.closest('[data-near]');
     if (nearBtn) { openNearby(nearBtn.dataset.near, j.location); return; }
+    if (e.target.closest('[data-near-add]')) { if (await addNearby()) renderDetail(); return; }
     const mapBtn = e.target.closest('[data-map]');
     if (mapBtn) {
       const xi = mapBtn.dataset.xi;
@@ -1998,11 +2009,37 @@
   }
 
   // 住所の近くのコンビニ・駐車場・コインパーキングを、Googleマップの検索で探す（アプリがあればアプリで開く）
-  const NEARBY = [['conv', 'コンビニ', 'store'], ['parking', '駐車場', 'parkp'], ['coin', 'コインパーキング', 'parkp']];
-  const NEARBY_WORD = { conv: 'コンビニ', parking: '駐車場', coin: 'コインパーキング' };
-  function openNearby(kind, addr) {
-    if (!addr || !NEARBY_WORD[kind]) return;
-    const q = `${addr} 周辺の${NEARBY_WORD[kind]}`;
+  // 項目は設定の「周辺検索のボタン」で追加・削除できる（settings.nearby、既定はコンビニ・コインパーキング）
+  const NEARBY_DEFAULT = ['コンビニ', 'コインパーキング'];
+  const nearbyList = () => (Array.isArray(settings.nearby) ? settings.nearby : NEARBY_DEFAULT);
+  const nearIcon = (w) => /コンビニ|ストア|スーパー/.test(w) ? 'store' : /パーキング|駐車/.test(w) ? 'parkp' : /ガソリン|スタンド|GS/i.test(w) ? 'fuel' : 'pin';
+  async function addNearby() {
+    const r = await askDialog({
+      title: '周辺検索の項目を追加',
+      body: `<label class="fl" for="dlgInput">探したいもの</label><input class="input" id="dlgInput" placeholder="例: ガソリンスタンド / ホームセンター / トイレ">
+        <p class="help" style="margin:6px 0 0;">住所の周辺を、この言葉でGoogleマップ検索します。設定の「周辺検索のボタン」で削除・並べ替えできます。</p>`,
+      buttons: [{ label: '追加', value: true, kind: 'primary' }, { label: 'キャンセル', value: false, kind: 'ghost' }],
+    });
+    if (r !== true) return false;
+    const w = $('#dlgInput').value.trim();
+    if (!w) { toast('探したいものを入力してください'); return false; }
+    const list = nearbyList().slice();
+    if (list.includes(w)) { toast('すでにあります'); return false; }
+    list.push(w); settings.nearby = list; saveSettings();
+    toast(`「${w}」を追加しました`);
+    return true;
+  }
+  function renderNearbyList() {
+    const list = nearbyList(), el = $('#nearList'); if (!el) return;
+    el.innerHTML = list.length ? list.map((w, i) => `<li><div class="tx"><b>${esc(w)}</b></div>
+      <button class="mini-btn" type="button" data-nact="up" data-i="${i}" aria-label="上へ" ${i === 0 ? 'disabled' : ''}>${icon('up')}</button>
+      <button class="mini-btn" type="button" data-nact="down" data-i="${i}" aria-label="下へ" ${i === list.length - 1 ? 'disabled' : ''}>${icon('down')}</button>
+      <button class="mini-btn" type="button" data-nact="del" data-i="${i}" aria-label="削除" style="color:var(--danger)">${icon('trash')}</button></li>`).join('') : '<li class="empty-row">ボタンはありません</li>';
+  }
+  function openNearby(i, addr) {
+    const w = nearbyList()[Number(i)];
+    if (!addr || !w) return;
+    const q = `${addr} 周辺の${w}`;
     window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q), '_blank', 'noopener');
   }
   function openMap(service, mode, addr) {
@@ -2625,6 +2662,7 @@
   /* ================= Settings ================= */
   function openSettings() {
     applySourceUi();
+    renderNearbyList();
     $('#sExcludeAllDay').checked = settings.excludeAllDay;
     $('#sAskEv').checked = settings.askEvents !== false;
     $('#sKeyword').value = settings.keyword;
@@ -2642,6 +2680,14 @@
     { name: 'Google検索', url: 'https://www.google.com/search?q={title}' },
   ];
   let editingLinkId = null;
+  $('#nearAdd').addEventListener('click', async () => { if (await addNearby()) renderNearbyList(); });
+  $('#nearList').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-nact]'); if (!b) return;
+    const list = nearbyList().slice(), i = Number(b.dataset.i);
+    if (b.dataset.nact === 'del') list.splice(i, 1);
+    else { const t = b.dataset.nact === 'up' ? i - 1 : i + 1; if (t < 0 || t >= list.length) return; [list[i], list[t]] = [list[t], list[i]]; }
+    settings.nearby = list; saveSettings(); renderNearbyList();
+  });
   function renderLinks() {
     const links = settings.links;
     $('#linkList').innerHTML = links.length ? links.map((l, i) => `
