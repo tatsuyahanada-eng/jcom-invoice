@@ -43,8 +43,8 @@
       --purple-weak: rgba(177, 149, 255, .13);
       --gold-text: #ffcc33;
       --urgent: #e2475f;
-      --report: #3d7bff; /* 開始・終了の連絡（ロイヤルブルー。2026-12-13 ユーザー選択。他の色と被らない） */
-      --report-weak: rgba(61, 123, 255, .18);
+      --report: #f07ad4; /* 開始・終了の連絡（やわらかいピンク。2026-12-13 ユーザー選択。マゼンタを気持ち薄めに。他の色と被らない） */
+      --report-weak: rgba(240, 122, 212, .15);
       --ink: #122036;
       --radius: 14px;
       --mono: "Anton", Impact, "Haettenschweiler", "Arial Narrow Bold", sans-serif-condensed, sans-serif;
@@ -509,10 +509,10 @@
     .urgent-tag { display: inline-flex; align-items: center; gap: 6px; background: var(--urgent); color: #ffffff; font-weight: 800; font-size: 13px; padding: 3px 12px 3px 9px; border-radius: 999px; margin-bottom: 8px; box-shadow: 0 0 0 2px rgba(226, 71, 95, .25), 0 0 14px rgba(226, 71, 95, .55); animation: urgentPulse 1.8s ease-in-out infinite; }
     .urgent-tag svg { width: 15px; height: 15px; }
     .job.has-rp { border-right: 5px solid var(--report); }
-    .job.has-rp.rp-pending { box-shadow: inset -1px 0 0 var(--report), 0 0 14px rgba(61, 123, 255, .35); }
+    .job.has-rp.rp-pending { box-shadow: inset -1px 0 0 var(--report), 0 0 12px rgba(240, 122, 212, .26); }
     .job.urgent.has-rp { box-shadow: 0 0 0 1px rgba(226, 71, 95, .65), 0 0 18px rgba(226, 71, 95, .30); }
-    .chip.rpt { background: var(--report); color: #fff; border-color: var(--report); font-weight: 800; }
-    .chip.rpt-done { background: var(--report-weak); color: var(--report); border-color: rgba(61, 123, 255, .6); }
+    .chip.rpt { background: var(--report); color: #2a0b22; border-color: var(--report); font-weight: 800; }
+    .chip.rpt-done { background: var(--report-weak); color: var(--report); border-color: rgba(240, 122, 212, .55); }
     .urgent-tags { display: flex; flex-wrap: wrap; gap: 6px; }
     .urgent-tags .urgent-tag { margin-bottom: 8px; }
     .pin-card .urgent-tags .urgent-tag { margin-bottom: 4px; }
@@ -889,7 +889,7 @@
           <li>「直前電話」「直前Mail」をオンにすると、その案件のカードに赤い印が出ます。上の赤いバナーは、その案件が<b>次の訪問</b>になったときだけ出ます。「通話済」「Mail送信」を記録すると完了、案件が「完了」になると印は消えます。</li>
           <li>「直前Mail」をオンにすると、その下に「メールのひな形を開く」ボタンが出ます。トップに戻らずに、メールの定型文を開けます。メールを作ったら「Mail送信を記録して案件に戻る」を押すと、記録して案件の画面に戻ります。{時間1}{時間2}には、その案件の開始・終了の時刻が入ります。</li>
           <li>「フォーム報告」をオンにすると、設定の「連携アプリ」に登録したURLから開くフォームを選んで、「フォームを開く」で開けます。報告を終えたら「フォーム報告済」を押すと完了です（赤い印が消えます）。</li>
-          <li>「開始・終了の連絡」では、案件ごとに開始と終了をそれぞれ「なし／電話／Mail／フォーム」から選べます。電話は電話先を入れて発信（前回の番号を覚えます）、Mailは定型文、フォームは「連携アプリ」のURLを開きます。連絡したら「連絡をした」を押すと時刻つきで記録され、カードに「開始電話 済」などが出ます。開始・終了の連絡を指定した案件は、トップのカードの右端が<b>青（ロイヤルブルー）</b>になり、「開始Mail」などの青のチップが出ます（済んだものは薄い青）。終了の連絡が残ったまま「完了」にすると、お知らせが出ます。この枠は住所の下にあり、見出しをタップすると開閉します（連絡方法を指定した案件では開いた状態で表示。閉じていても、選んだ方法と済みかどうかが見出しに出ます）。</li>
+          <li>「開始・終了の連絡」では、案件ごとに開始と終了をそれぞれ「なし／電話／Mail／フォーム」から選べます。電話は電話先を入れて発信（前回の番号を覚えます）、Mailは定型文、フォームは「連携アプリ」のURLを開きます。連絡したら「連絡をした」を押すと時刻つきで記録され、カードに「開始電話 済」などが出ます。開始・終了の連絡を指定した案件は、トップのカードの右端が<b>ピンク</b>になり、「開始Mail」などのピンクのチップが出ます（済んだものは薄いピンク）。終了の連絡が残ったまま「完了」にすると、お知らせが出ます。この枠は住所の下にあり、見出しをタップすると開閉します（連絡方法を指定した案件では開いた状態で表示。閉じていても、選んだ方法と済みかどうかが見出しに出ます）。</li>
           <li>まだ記録していない開始・終了の連絡やフォーム報告がある案件で「完了」を押すと、「連絡・報告の確認」が出ます。済んだものにチェックを入れて「記録して完了」を押すと、時刻つきで記録して完了に、「まだ」なら完了になりません。</li>
           <li>詳細画面の住所の文字をタップすると、住所をコピーできます（「住所コピー」ボタンと同じ）。</li>
           <li>住所の欄の「コンビニ」「コインパーキング」などを押すと、その住所の周辺を Googleマップで検索します（Googleマップのアプリがあればアプリで開きます）。「＋ 追加」で、ガソリンスタンドなど探したいものを増やせます。削除・並べ替えは設定の「周辺検索のボタン」で。</li>
