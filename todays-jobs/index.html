@@ -43,6 +43,8 @@
       --purple-weak: rgba(177, 149, 255, .13);
       --gold-text: #ffcc33;
       --urgent: #e2475f;
+      --alert: #f07ad4; /* 要対応（直前連絡・フォーム報告・開始終了の連絡）を一色に統一。2026-12-13 */
+      --alert-rgb: 240, 122, 212;
       --report: #f07ad4; /* 開始・終了の連絡（やわらかいピンク。2026-12-13 ユーザー選択。マゼンタを気持ち薄めに。他の色と被らない） */
       --report-weak: rgba(240, 122, 212, .15);
       --ink: #122036;
@@ -505,27 +507,21 @@
     .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
     .toast button { border: 0; background: transparent; color: var(--gold); font-weight: 800; padding: 4px 6px; white-space: nowrap; }
 
-    /* 直前連絡が必要（目立つ印） */
-    .urgent-tag { display: inline-flex; align-items: center; gap: 6px; background: var(--urgent); color: #ffffff; font-weight: 800; font-size: 13px; padding: 3px 12px 3px 9px; border-radius: 999px; margin-bottom: 8px; box-shadow: 0 0 0 2px rgba(226, 71, 95, .25), 0 0 14px rgba(226, 71, 95, .55); animation: urgentPulse 1.8s ease-in-out infinite; }
-    .urgent-tag svg { width: 15px; height: 15px; }
-    .job.has-rp { border-right: 5px solid var(--report); }
-    .job.has-rp.rp-pending { box-shadow: inset -1px 0 0 var(--report), 0 0 12px rgba(240, 122, 212, .26); }
-    .job.urgent.has-rp { box-shadow: 0 0 0 1px rgba(226, 71, 95, .65), 0 0 18px rgba(226, 71, 95, .30); }
-    .chip.rpt { background: var(--report); color: #2a0b22; border-color: var(--report); font-weight: 800; }
-    .chip.rpt-done { background: var(--report-weak); color: var(--report); border-color: rgba(240, 122, 212, .55); }
-    .urgent-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-    .urgent-tags .urgent-tag { margin-bottom: 8px; }
-    .pin-card .urgent-tags .urgent-tag { margin-bottom: 4px; }
-    .urgent-tag.done { background: var(--ok); color: var(--ink); box-shadow: none; animation: none; }
-    @keyframes urgentPulse { 50% { box-shadow: 0 0 0 4px rgba(226, 71, 95, .25), 0 0 22px rgba(226, 71, 95, .85); } }
-    @media (prefers-reduced-motion: reduce) { .urgent-tag, .urgent-banner { animation: none; } }
-    .job.urgent { border-left-color: var(--urgent); background: linear-gradient(135deg, rgba(226, 71, 95, .28), rgba(226, 71, 95, .10)); box-shadow: 0 0 0 1px rgba(226, 71, 95, .65), 0 0 18px rgba(226, 71, 95, .30); }
-    .urgent-banner { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--urgent); background: linear-gradient(135deg, rgba(226, 71, 95, .42), rgba(226, 71, 95, .20)); color: #ffffff; font-weight: 800; font-size: 16px; animation: urgentPulse 1.8s ease-in-out infinite; }
-    .urgent-banner svg { width: 24px; height: 24px; flex: none; }
-    .urgent-banner small { display: block; font-weight: 500; font-size: 12px; opacity: .92; }
-    .urgent-banner.done { border-color: var(--ok); background: rgba(47, 230, 214, .18); animation: none; }
-    .pathval .urg { background: var(--urgent); color: #ffffff; font-size: 11px; font-weight: 800; padding: 1px 9px; border-radius: 999px; white-space: nowrap; animation: urgentPulse 1.8s ease-in-out infinite; }
-    .card.needcall { border-color: rgba(226, 71, 95, .55); padding: 10px 12px; }
+    /* 要対応の印（直前電話・直前Mail・フォーム報告・開始／終了の連絡）は、すべて同じ形・同じ色（--alert）で出す。
+       点滅や背景の塗りつぶしはせず、「上のタグ＋右端の線＋細い枠」で目立たせる。済んだものはタグが控えめな「済」になる。 */
+    .urgent-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .pin-card .urgent-tags { margin-bottom: 4px; }
+    .urgent-tag { display: inline-flex; align-items: center; gap: 5px; background: rgba(var(--alert-rgb), .16); color: var(--alert); border: 1.5px solid var(--alert); font-weight: 800; font-size: 12.5px; padding: 2px 10px 2px 8px; border-radius: 999px; }
+    .urgent-tag svg { width: 14px; height: 14px; }
+    .urgent-tag.done { background: transparent; color: var(--dim); border: 1px solid var(--line-2); font-weight: 700; }
+    .urgent-tag.done svg { color: var(--ok); }
+    .job.need-pending { border-right: 4px solid var(--alert); box-shadow: 0 0 0 1px rgba(var(--alert-rgb), .45); }
+    .urgent-banner { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; margin: 0 0 12px; padding: 11px 14px; border-radius: 12px; border: 1.5px solid var(--alert); border-right-width: 5px; background: rgba(var(--alert-rgb), .12); color: var(--text); font-weight: 800; font-size: 15px; }
+    .urgent-banner svg { width: 22px; height: 22px; flex: none; color: var(--alert); }
+    .urgent-banner small { display: block; font-weight: 500; font-size: 12px; color: var(--muted); }
+    .urgent-banner.done { border-color: var(--ok); background: rgba(47, 230, 214, .12); }
+    .pathval .urg { background: rgba(var(--alert-rgb), .16); color: var(--alert); border: 1px solid var(--alert); font-size: 11px; font-weight: 800; padding: 0 8px; border-radius: 999px; white-space: nowrap; }
+    .card.needcall { border-color: rgba(var(--alert-rgb), .5); padding: 10px 12px; }
     .needcall .nc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .needcall .nc-grid .switch-row { padding: 0; gap: 8px; margin: 0; }
     .needcall .nc-grid .tx { font-size: 14px; line-height: 1.25; }
@@ -886,10 +882,10 @@
       <details><summary>事前連絡・直前連絡</summary>
         <ul>
           <li>通話済・留守電・コールのみ・SMS・Mailの結果をタップで記録します（時刻つき）。通話できた方（本人・配偶者など）も選べます。</li>
-          <li>「直前電話」「直前Mail」をオンにすると、その案件のカードに赤い印が出ます。上の赤いバナーは、その案件が<b>次の訪問</b>になったときだけ出ます。「通話済」「Mail送信」を記録すると完了、案件が「完了」になると印は消えます。</li>
+          <li>「直前電話」「直前Mail」をオンにすると、その案件のカードに「要対応」の印（ピンクのタグ＋右端の線）が出ます。上のバナーは、その案件が<b>次の訪問</b>になったときだけ出ます。「通話済」「Mail送信」を記録すると完了、案件が「完了」になると印は消えます。</li>
           <li>「直前Mail」をオンにすると、その下に「メールのひな形を開く」ボタンが出ます。トップに戻らずに、メールの定型文を開けます。メールを作ったら「Mail送信を記録して案件に戻る」を押すと、記録して案件の画面に戻ります。{時間1}{時間2}には、その案件の開始・終了の時刻が入ります。</li>
           <li>「フォーム報告」をオンにすると、設定の「連携アプリ」に登録したURLから開くフォームを選んで、「フォームを開く」で開けます。報告を終えたら「フォーム報告済」を押すと完了です（赤い印が消えます）。</li>
-          <li>「開始・終了の連絡」では、案件ごとに開始と終了をそれぞれ「なし／電話／Mail／フォーム」から選べます。電話は電話先を入れて発信（前回の番号を覚えます）、Mailは定型文、フォームは「連携アプリ」のURLを開きます。連絡したら「連絡をした」を押すと時刻つきで記録され、カードに「開始電話 済」などが出ます。開始・終了の連絡を指定した案件は、トップのカードの右端が<b>ピンク</b>になり、「開始Mail」などのピンクのチップが出ます（済んだものは薄いピンク）。終了の連絡が残ったまま「完了」にすると、お知らせが出ます。この枠は住所の下にあり、見出しをタップすると開閉します（連絡方法を指定した案件では開いた状態で表示。閉じていても、選んだ方法と済みかどうかが見出しに出ます）。</li>
+          <li>「開始・終了の連絡」では、案件ごとに開始と終了をそれぞれ「なし／電話／Mail／フォーム」から選べます。電話は電話先を入れて発信（前回の番号を覚えます）、Mailは定型文、フォームは「連携アプリ」のURLを開きます。連絡したら「連絡をした」を押すと時刻つきで記録され、カードに「開始電話 済」などが出ます。開始・終了の連絡を指定した案件は、トップのカードの上に「開始Mailの連絡」などのタグが出て、右端がピンクになります（直前電話・フォーム報告と同じ「要対応」の印。済んだものは控えめな「済」になります）。終了の連絡が残ったまま「完了」にすると、お知らせが出ます。この枠は住所の下にあり、見出しをタップすると開閉します（連絡方法を指定した案件では開いた状態で表示。閉じていても、選んだ方法と済みかどうかが見出しに出ます）。</li>
           <li>まだ記録していない開始・終了の連絡やフォーム報告がある案件で「完了」を押すと、「連絡・報告の確認」が出ます。済んだものにチェックを入れて「記録して完了」を押すと、時刻つきで記録して完了に、「まだ」なら完了になりません。</li>
           <li>詳細画面の住所の文字をタップすると、住所をコピーできます（「住所コピー」ボタンと同じ）。</li>
           <li>住所の欄の「コンビニ」「コインパーキング」などを押すと、その住所の周辺を Googleマップで検索します（Googleマップのアプリがあればアプリで開きます）。「＋ 追加」で、ガソリンスタンドなど探したいものを増やせます。削除・並べ替えは設定の「周辺検索のボタン」で。</li>
@@ -1444,7 +1440,7 @@
       ? `${total}件の訪問予定。タップで詳細、長押しで順番を入れ替えます。`
       : 'カレンダーから読み込むか、手動で追加してください。';
 
-    // 直前連絡の赤い印（上部のバナー・日付の横）は、「次の訪問」の案件が対応待ちのときだけ出す。
+    // 直前連絡の印（上部のバナー・日付の横）は、「次の訪問」の案件が対応待ちのときだけ出す。
     // ほかの案件の印は、その案件のカードにだけ出る。
     const nxt = jobs.find(j => j.work !== 'done');
     const pf = nxt ? pendingFlags(nxt) : [];
@@ -1465,17 +1461,27 @@
       nextArea.innerHTML = `<div class="pin-title">★ 次の訪問</div>
         <button class="pin-card" type="button" data-next="${esc(nxt.id)}">
           <span class="star">★</span>
-          <span class="tx">${pendingFlags(nxt).length ? `<span class="urgent-tags">${urgentTagsHtml(nxt, true)}</span>` : ''}<span class="pt">${esc(t)}</span><span class="t">${esc(nxt.title || '(件名なし)')}</span><span class="s">${nxt.location ? esc(nxt.location) : '住所未設定'}</span></span>
+          <span class="tx">${needPending(nxt) ? `<span class="urgent-tags">${urgentTagsHtml(nxt, true)}</span>` : ''}<span class="pt">${esc(t)}</span><span class="t">${esc(nxt.title || '(件名なし)')}</span><span class="s">${nxt.location ? esc(nxt.location) : '住所未設定'}</span></span>
           <span class="go">${icon('right')}</span>
         </button>`;
     } else nextArea.innerHTML = '';
   }
 
+  // 要対応が残っているか（直前連絡・フォーム報告、または作業が完了していない案件の開始・終了の連絡）
+  const needPending = (j) => pendingFlags(j).length > 0 || (j.work !== 'done' && reportPending(j).length > 0);
   function urgentTagsHtml(j, pendingOnly = false) {
+    if (j.work === 'done') return ''; // 作業が完了した案件には、要対応の印を出さない
     const out = [];
     if (j.needCall) { const d = callDone(j); if (!(pendingOnly && d)) out.push(`<span class="urgent-tag${d ? ' done' : ''}">${icon(d ? 'check' : 'phone')}${d ? '直前電話 済' : '直前電話が必要'}</span>`); }
     if (j.needMail) { const d = mailDone(j); if (!(pendingOnly && d)) out.push(`<span class="urgent-tag${d ? ' done' : ''}">${icon(d ? 'check' : 'mail')}${d ? '直前Mail 済' : '直前Mailが必要'}</span>`); }
     if (j.needForm) { const d = formDone(j); if (!(pendingOnly && d)) out.push(`<span class="urgent-tag${d ? ' done' : ''}">${icon(d ? 'check' : 'link')}${d ? 'フォーム報告 済' : 'フォーム報告が必要'}</span>`); }
+    // 開始・終了の連絡も、同じ形のタグで出す
+    const r = jobReportOf(j);
+    ['start', 'end'].filter(k => r[k] !== 'none').forEach(k => {
+      const d = !!r[k + 'At'] || j.work === 'done';
+      if (pendingOnly && d) return;
+      out.push(`<span class="urgent-tag${d ? ' done' : ''}">${icon(d ? 'check' : (r[k] === 'call' ? 'phone' : r[k] === 'mail' ? 'mail' : 'link'))}${REPORT_KIND[k]}${REPORT_WAY[r[k]]}${d ? ' 済' : 'の連絡'}</span>`);
+    });
     return out.join('');
   }
 
@@ -1500,10 +1506,10 @@
     const manualChip = j.manual ? `<span class="chip">手動追加</span>` : '';
     const memoText = [j.memo, j.parking.note ? `P: ${j.parking.note}` : ''].filter(Boolean).join(' / ');
     return `
-      <li class="job${flaggedAny(j) ? (pendingFlags(j).length ? ' urgent' : ' urgent-done') : ''}${(() => { const r = jobReportOf(j); return r.start !== 'none' || r.end !== 'none' ? ' has-rp' + (reportPending(j).length && j.work !== 'done' ? ' rp-pending' : '') : ''; })()}" data-id="${esc(j.id)}" data-work="${j.work}">
+      <li class="job${needPending(j) ? ' need-pending' : ''}" data-id="${esc(j.id)}" data-work="${j.work}">
         <button class="del-btn" data-act="del" aria-label="削除">${icon('trash')}</button>
         <div class="job-main">
-          ${flaggedAny(j) ? `<div class="urgent-tags">${urgentTagsHtml(j)}</div>` : ''}
+          ${(() => { const t = urgentTagsHtml(j); return t ? `<div class="urgent-tags">${t}</div>` : ''; })()}
           <div class="job-head">
             <span class="job-num">${pad(i + 1)}</span>
             <span class="job-title">${esc(j.title || '(件名なし)')}</span>
@@ -1513,7 +1519,7 @@
           <div class="job-sub">
             ${j.location ? `<div class="job-addr">${icon('pin')}<span>${esc(j.location)}</span></div>` : ''}
             ${memoText ? `<div class="job-memo">${esc(memoText)}</div>` : ''}
-            <div class="chips">${workChip}${reportChipsHtml(j)}${contactChip}${parkChip}${saleChip}${etcChip}${extraChip}${calChip}${missingChip}${manualChip}</div>
+            <div class="chips">${workChip}${contactChip}${parkChip}${saleChip}${etcChip}${extraChip}${calChip}${missingChip}${manualChip}</div>
           </div>
         </div>
         <div class="job-grip" aria-hidden="true">${icon('grip')}</div>
@@ -1697,7 +1703,7 @@
           </div>
         </div>
         ${j.needForm ? formPickerHtml(j) : ''}
-        <p class="help">オンにすると、案件カードに赤い印が出ます（次の訪問のときは、上にも出ます）。</p>
+        <p class="help">オンにすると、案件カードに「要対応」の印（ピンクのタグ＋右端の線）が出ます（次の訪問のときは、上にも出ます）。</p>
       </div>
 
       <div class="card">
