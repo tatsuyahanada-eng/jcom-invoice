@@ -367,6 +367,13 @@ button.uzr-nm { cursor: pointer; }
 .cp-blk details ul { max-height: 160px; overflow: auto; }
 .cp-risk { display: flex; align-items: flex-start; gap: 6px; font-size: 12px; color: var(--muted); line-height: 1.6; }
 .cp-risk svg.i { width: 14px; height: 14px; flex: none; margin-top: 3px; }
+.uz-wipe { display: grid; gap: 10px; padding: 14px 18px; }
+.uz-wipe-t { display: flex; gap: 10px; align-items: flex-start; }
+.uz-wipe-t > svg.i { width: 22px; height: 22px; color: var(--danger); flex: none; margin-top: 2px; }
+.uz-wipe-t span { display: grid; gap: 2px; }
+.uz-wipe-t b { font-size: 14.5px; }
+.uz-wipe-t small { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.uz-wipe > .btn { justify-self: start; }
 .cp-eject { display: flex; align-items: flex-start; gap: 6px; }
 .cp-eject svg.i { width: 14px; height: 14px; flex: none; margin-top: 3px; }
 @media (max-width: 760px) {
@@ -2811,6 +2818,10 @@ function uzBodyHtml(pf) {
     <input type="file" id="uzIn" hidden>
     ${!cur && pf.length ? `<section class="card blk"><div class="blk-h"><h3>ポータルに登録されている圧縮ファイルから開く</h3><span class="chip right num">${pf.length}件</span><p>作業の設定データやマニュアルとして登録されている圧縮ファイルを、ダウンロードせずに、ここで中身を確認できます。</p></div>
       <div class="uz-pf">${pf.map(f => `<div class="uz-pfr">${flFty(f.name)}<span class="uzr-t"><b>${esc(f.label || f.name)}</b><small>${esc(f.name)}・${fmtBytes(f.size)}・${esc(f.task.title)}</small></span><button class="btn sm" type="button" data-act="uzPortal" data-fid="${esc(f.fid)}" data-name="${esc(f.name)}" data-size="${f.size}">${ic("zip")}中身を見る</button></div>`).join("")}</div></section>` : ""}
+    ${UZ_FS ? `<section class="card uz-wipe"><div class="uz-wipe-t">${ic("usb")}<span><b>USB メモリの中身を消す</b><small>USB メモリ（またはフォルダ）を選んで、中のファイルとフォルダをすべて消します。消す前に、件数と名前を表示して確認します。</small></span></div>
+      <button class="btn danger" type="button" data-act="uzWipePick" ${S.uz.cp.run ? "disabled" : ""}>${ic("trash")}USB を選んで中身を消す</button>
+      ${S.uz.wp ? `<div class="cp-res ${S.uz.wp.fail ? "ng" : "ok"}">${ic(S.uz.wp.fail ? "alert" : "check")}<div><b>「${esc(uzDn(S.uz.wp.name))}」の中身を消しました</b><small>消したもの：ファイル ${S.uz.wp.files}件・フォルダ ${S.uz.wp.dirs}件${S.uz.wp.fail ? `　・　<b class="ng-t">消せなかったもの：${S.uz.wp.fail}件</b>（使用中か、読み取り専用の可能性があります）` : ""}</small><small class="cp-eject">${ic("info")}USB を抜く前に、パソコンは「ハードウェアの安全な取り外し」、スマホは「取り出し（マウント解除）」をしてください。</small></div></div>` : ""}
+    </section>` : ""}
     ${!cur ? `<div class="uz-notes"><b>使えないもの</b><span>・インストーラー形式の EXE（自己解凍形式ではないもの）は、中身を取り出せません。</span><span>・パスワード付きの RAR・7z には対応していません（ZIP のパスワードには対応しています）。</span><span>・2GB を超えるファイルは、ブラウザでは開けません。</span></div>` : ""}`;
 }
 function paintUz() { if (S.mode === "work" && S.w.view === "unpack" && $("#uzBox")) { const k = document.activeElement?.id === "uzQ" ? document.activeElement.selectionStart : null; $("#uzBox").innerHTML = uzBodyHtml(); if (k != null) { const n = $("#uzQ"); n?.focus(); n?.setSelectionRange(k, k); } } }
@@ -5081,6 +5092,31 @@ const ACT = {
     catch { C.prev = null; paintUz(); toast("前回の場所が見つかりません。USB が接続されているか確認して、選び直してください"); }
   },
   uzCpRun: () => uzCpRun(),
+  uzWipePick: async () => {
+    if (!UZ_FS) return;
+    let h;
+    try { h = await window.showDirectoryPicker({ id: "wbp-wipe", mode: "readwrite" }); }
+    catch (e) { if (!e || e.name !== "AbortError") toast("このフォルダは選べません。USB の中のフォルダを選んでください"); return; }
+    S.uz.busy = "中身を数えています…"; S.uz.wp = null; paintUz();
+    let cnt; try { cnt = await uzCpCount(h); } catch (e) { S.uz.busy = ""; paintUz(); toast(uzCpErr(e)); return; }
+    S.uz.busy = ""; paintUz();
+    if (!cnt.top.length) { toast(`「${uzDn(h.name)}」は、すでに空です`); return; }
+    S.uz.wpH = h; S.uz.wpCnt = cnt;
+    S.layer = { type: "modal", title: `「${uzDn(h.name)}」の中身を、すべて消しますか？`, text: "消したファイルは元に戻せません（ゴミ箱にも残りません）。必要なファイルがないか確認してください。",
+      body: `<div class="cp-wipe-m"><b class="num">ファイル ${cnt.files}件・フォルダ ${cnt.dirs}件（${fmtBytes(cnt.bytes)}）</b><ul>${cnt.names.map(n => `<li>${esc(n)}</li>`).join("")}${cnt.top.length > cnt.names.length ? `<li>ほか ${cnt.top.length - cnt.names.length}件</li>` : ""}</ul></div>`,
+      buttons: [{ label: "やめる", act: "mCancel" }, { label: "すべて消す", act: "uzWipeDo", cls: "danger solid" }] };
+    render();
+  },
+  uzWipeDo: async () => {
+    const h = S.uz.wpH, cnt = S.uz.wpCnt; S.layer = null; render(); if (!h || !cnt) return;
+    const r = { name: h.name, n: 0, fail: 0, files: cnt.files, dirs: cnt.dirs };
+    for (let k = 0; k < cnt.top.length; k++) {
+      S.uz.busy = `消しています…（${k + 1} / ${cnt.top.length}）`; paintUz();
+      try { await h.removeEntry(cnt.top[k], { recursive: true }); r.n++; } catch { r.fail++; }
+    }
+    S.uz.busy = ""; S.uz.wp = r; S.uz.wpH = S.uz.wpCnt = null; paintUz();
+    toast(r.fail ? `消し終わりました（消せなかったもの ${r.fail}件）` : `「${uzDn(h.name)}」の中身を消しました`);
+  },
   uzCpBlkDl: () => { const C = S.uz.cp; if (C.blkZip && C.res?.blk) uzSaveBlob(C.blkZip, C.res.blk.zname); },
   uzCpWipeGo: () => { S.layer = null; render(); uzCpRun(true); },
   uzCpNoWipe: () => { S.layer = null; S.uz.cp.wipe = false; render(); uzCpRun(); },
