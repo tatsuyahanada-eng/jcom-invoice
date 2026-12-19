@@ -367,6 +367,10 @@ button.uzr-nm { cursor: pointer; }
 .cp-blk details ul { max-height: 160px; overflow: auto; }
 .cp-risk { display: flex; align-items: flex-start; gap: 6px; font-size: 12px; color: var(--muted); line-height: 1.6; }
 .cp-risk svg.i { width: 14px; height: 14px; flex: none; margin-top: 3px; }
+.cp-left { display: grid; gap: 2px; font-size: 12.5px; }
+.cp-left b { font-size: 13px; }
+.cp-left ul { margin: 0; padding-left: 18px; display: grid; gap: 2px; color: var(--muted); }
+.cp-left li span { font-weight: 700; color: var(--fg); margin-right: 8px; overflow-wrap: anywhere; }
 .uz-wipe { display: grid; gap: 10px; padding: 14px 18px; }
 .uz-wipe-t { display: flex; gap: 10px; align-items: flex-start; }
 .uz-wipe-t > svg.i { width: 22px; height: 22px; color: var(--danger); flex: none; margin-top: 2px; }
@@ -2820,7 +2824,7 @@ function uzBodyHtml(pf) {
       <div class="uz-pf">${pf.map(f => `<div class="uz-pfr">${flFty(f.name)}<span class="uzr-t"><b>${esc(f.label || f.name)}</b><small>${esc(f.name)}・${fmtBytes(f.size)}・${esc(f.task.title)}</small></span><button class="btn sm" type="button" data-act="uzPortal" data-fid="${esc(f.fid)}" data-name="${esc(f.name)}" data-size="${f.size}">${ic("zip")}中身を見る</button></div>`).join("")}</div></section>` : ""}
     ${UZ_FS ? `<section class="card uz-wipe"><div class="uz-wipe-t">${ic("usb")}<span><b>USB メモリの中身を消す</b><small>USB メモリ（またはフォルダ）を選んで、中のファイルとフォルダをすべて消します。消す前に、件数と名前を表示して確認します。</small></span></div>
       <button class="btn danger" type="button" data-act="uzWipePick" ${S.uz.cp.run ? "disabled" : ""}>${ic("trash")}USB を選んで中身を消す</button>
-      ${S.uz.wp ? `<div class="cp-res ${S.uz.wp.fail ? "ng" : "ok"}">${ic(S.uz.wp.fail ? "alert" : "check")}<div><b>「${esc(uzDn(S.uz.wp.name))}」の中身を消しました</b><small>消したもの：ファイル ${S.uz.wp.files}件・フォルダ ${S.uz.wp.dirs}件${S.uz.wp.fail ? `　・　<b class="ng-t">消せなかったもの：${S.uz.wp.fail}件</b>（使用中か、読み取り専用の可能性があります）` : ""}</small><small class="cp-eject">${ic("info")}USB を抜く前に、パソコンは「ハードウェアの安全な取り外し」、スマホは「取り出し（マウント解除）」をしてください。</small></div></div>` : ""}
+      ${S.uz.wp ? `<div class="cp-res ${S.uz.wp.fail ? "ng" : "ok"}">${ic(S.uz.wp.fail ? "alert" : "check")}<div><b>「${esc(uzDn(S.uz.wp.name))}」の中身を消しました</b><small>消したもの：ファイル ${S.uz.wp.files}件・フォルダ ${S.uz.wp.dirs}件${S.uz.wp.fail ? `　・　<b class="ng-t">消せなかったもの：${S.uz.wp.fail}件</b>（使用中か、読み取り専用の可能性があります）` : ""}</small>${uzLeftHtml(S.uz.wp.left)}<small class="cp-eject">${ic("info")}USB を抜く前に、パソコンは「ハードウェアの安全な取り外し」、スマホは「取り出し（マウント解除）」をしてください。</small></div></div>` : ""}
     </section>` : ""}
     ${!cur ? `<div class="uz-notes"><b>使えないもの</b><span>・インストーラー形式の EXE（自己解凍形式ではないもの）は、中身を取り出せません。</span><span>・パスワード付きの RAR・7z には対応していません（ZIP のパスワードには対応しています）。</span><span>・2GB を超えるファイルは、ブラウザでは開けません。</span></div>` : ""}`;
 }
@@ -2897,6 +2901,10 @@ async function uzFreeName(dh, name, used) {
 function uzCpProg() {
   const C = S.uz.cp, R = C.run, el = $("#uzCpGo"); if (!el || !R) { paintUz(); return; }
   el.innerHTML = uzCpGoHtml();
+}
+function uzLeftHtml(left) {
+  if (!left || !left.length) return `<small>中身は空になりました。</small>`;
+  return `<div class="cp-left"><b>残っているもの（${left.length}件）</b><ul>${left.map(it => `<li><span>${esc(it.name)}</span>${esc(it.sys ? UZ_SYS_NOTE(it.name.replace(/\/$/, "")) : it.tmp ? "Chrome のコピー途中の一時ファイルです。消せませんでした。ほかのアプリやタブで書き込み中でないか確認して、もう一度お試しください" : "消せませんでした（使用中か、読み取り専用の可能性があります）")}</li>`).join("")}</ul></div>`;
 }
 function uzBlkHtml(b) {
   const where = b.sub ? `「${esc(b.folder)}」フォルダと同じ場所` : `コピー先「${esc(b.folder)}」`;
@@ -2980,6 +2988,14 @@ function uzCpHtml() {
   </div>`;
 }
 const UZ_SYS = /^(System Volume Information|\$RECYCLE\.BIN|\.Trashes|\.Spotlight-V100|\.fseventsd|LOST\.DIR|\.android_secure)$/i;
+const UZ_SYS_NOTE = n => /^LOST\.DIR$/i.test(n) ? "Android が自動で作るシステム用フォルダです。消してもすぐ作り直されるため、わざと残しています"
+  : /^\.android_secure$/i.test(n) ? "Android のシステム用フォルダです。わざと残しています"
+  : "USB のシステム用フォルダです。わざと残しています";
+async function uzLeft(h) {   // 消したあとに残っているもの（システム用と、消せなかったもの）
+  const out = [];
+  try { for await (const [n, c] of h.entries()) out.push({ name: n + (c.kind === "directory" ? "/" : ""), sys: UZ_SYS.test(n), tmp: /\.crswap$/i.test(n) }); } catch {}
+  return out;
+}
 async function uzCpCount(dh) {   // コピー先の中身を数える（消す前の確認用）
   const r = { files: 0, dirs: 0, bytes: 0, names: [], top: [] };
   const walk = async (h, d) => { for await (const [n, c] of h.entries()) { if (!d && UZ_SYS.test(n)) continue; if (!d) { r.top.push(n); if (r.names.length < 8) r.names.push(n + (c.kind === "directory" ? "/" : "")); } if (c.kind === "directory") { r.dirs++; await walk(c, d + 1); } else { r.files++; try { r.bytes += (await c.getFile()).size; } catch {} } } };
@@ -3007,6 +3023,8 @@ async function uzCpRun(wipeOk) {
     if (cnt.top.length) {
       wiped = { n: 0, fail: 0 }; S.uz.busy = "コピー先の中身を消しています…"; paintUz();
       for (const n of cnt.top) { try { await dest.removeEntry(n, { recursive: true }); wiped.n++; } catch { wiped.fail++; } }
+      await new Promise(res => setTimeout(res, 600));
+      for (const it of await uzLeft(dest)) { if (it.sys) continue; try { await dest.removeEntry(it.name.replace(/\/$/, ""), { recursive: true }); if (wiped.fail) wiped.fail--; } catch {} }
       S.uz.busy = "";
     }
   }
@@ -5110,10 +5128,19 @@ const ACT = {
   uzWipeDo: async () => {
     const h = S.uz.wpH, cnt = S.uz.wpCnt; S.layer = null; render(); if (!h || !cnt) return;
     const r = { name: h.name, n: 0, fail: 0, files: cnt.files, dirs: cnt.dirs };
+    const ng = [];
     for (let k = 0; k < cnt.top.length; k++) {
       S.uz.busy = `消しています…（${k + 1} / ${cnt.top.length}）`; paintUz();
-      try { await h.removeEntry(cnt.top[k], { recursive: true }); r.n++; } catch { r.fail++; }
+      try { await h.removeEntry(cnt.top[k], { recursive: true }); r.n++; } catch { ng.push(cnt.top[k]); }
     }
+    // Android では、消した直後に、Chrome の一時ファイル（.crswap）などが残ることがあるので、少し待ってからもう一度消す
+    await new Promise(res => setTimeout(res, 600));
+    for (const it of await uzLeft(h)) {
+      if (it.sys) continue;
+      const n = it.name.replace(/\/$/, "");
+      try { await h.removeEntry(n, { recursive: true }); if (!ng.includes(n)) r.n++; else ng.splice(ng.indexOf(n), 1); } catch { if (!ng.includes(n)) ng.push(n); }
+    }
+    r.fail = ng.length; r.left = await uzLeft(h);
     S.uz.busy = ""; S.uz.wp = r; S.uz.wpH = S.uz.wpCnt = null; paintUz();
     toast(r.fail ? `消し終わりました（消せなかったもの ${r.fail}件）` : `「${uzDn(h.name)}」の中身を消しました`);
   },
