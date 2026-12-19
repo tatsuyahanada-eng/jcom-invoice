@@ -289,6 +289,85 @@ button.uzr-nm { cursor: pointer; }
 .uz-rows { max-height: 62vh; overflow: auto; }
 .uz-txt { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; line-height: 1.7; background: var(--surface-2); border-radius: 10px; padding: 12px 14px; margin: 0; text-align: left; width: 100%; }
 .uz-pdf { width: 100%; height: 70vh; border: 0; background: #fff; }
+/* USB・フォルダへコピー */
+.cp { border-bottom: 1px solid var(--line); background: var(--surface); }
+.cp-h { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 14px 18px 4px; }
+.cp-h > svg.i { width: 20px; height: 20px; color: var(--accent); }
+.cp-h b { font-size: 15px; }
+.cp-h small { color: var(--muted); font-size: 12.5px; }
+.cp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr); align-items: stretch; gap: 8px; padding: 10px 18px 4px; }
+.cp-col { display: grid; grid-template-rows: auto 1fr; gap: 6px; min-width: 0; }
+.cp-lab { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.cp-no { width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 11.5px; }
+.cp-box { display: grid; align-content: start; gap: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--surface-2); min-width: 0; }
+.cp-arw { display: grid; place-items: center; color: var(--accent); padding-top: 22px; }
+.cp-arw svg.i { width: 24px; height: 24px; }
+.cp-r { display: flex; align-items: flex-start; gap: 10px; padding: 9px 10px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); cursor: pointer; }
+.cp-r input { margin-top: 3px; accent-color: var(--accent); }
+.cp-r span { display: grid; gap: 1px; min-width: 0; }
+.cp-r b { font-size: 13.5px; }
+.cp-r small { font-size: 12px; color: var(--muted); }
+.cp-r:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.cp-r.off { cursor: default; opacity: .75; }
+.cp-ck { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; overflow-wrap: anywhere; }
+.cp-ck input { accent-color: var(--accent); flex: none; }
+.cp-wipe { align-items: flex-start; padding: 8px 10px; border: 1px dashed var(--line-strong); border-radius: 10px; }
+.cp-wipe input { margin-top: 3px; accent-color: var(--danger); }
+.cp-wipe span { display: grid; gap: 1px; }
+.cp-wipe b { color: var(--danger); }
+.cp-wipe small { font-size: 11.5px; color: var(--muted); }
+.cp-wipe:has(input:checked) { border: 1.5px solid var(--danger); background: var(--danger-soft); }
+.cp-wipe-m { display: grid; gap: 6px; margin: 4px 0 8px; padding: 10px 12px; border-radius: 10px; background: var(--danger-soft); font-size: 13px; }
+.cp-wipe-m ul { margin: 0; padding-left: 18px; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.cp-dup { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; }
+.cp-dup select { width: auto; padding: 6px 10px; font-size: 13px; }
+.cp-pick { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border: 2px dashed var(--accent); border-radius: 10px; background: var(--surface); color: var(--fg); text-align: left; cursor: pointer; font: inherit; }
+.cp-pick:hover { background: var(--accent-soft); }
+.cp-pick > svg.i { width: 26px; height: 26px; color: var(--accent); flex: none; }
+.cp-pick span { display: grid; gap: 2px; }
+.cp-pick b { font-size: 14px; color: var(--accent); }
+.cp-pick small { font-size: 12px; color: var(--muted); }
+.cp-dest { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1.5px solid var(--ok); border-radius: 10px; background: var(--ok-soft); }
+.cp-dest > svg.i { width: 22px; height: 22px; color: var(--ok); flex: none; }
+.cp-dn { display: grid; flex: 1; min-width: 0; }
+.cp-dn b { font-size: 14px; overflow-wrap: anywhere; }
+.cp-dn small { font-size: 12px; color: var(--muted); }
+.cp-nofs p { margin: 0; font-size: 13px; display: grid; gap: 2px; }
+.cp-way { display: grid; gap: 6px; justify-items: start; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.cp-way b { font-size: 13.5px; }
+.cp-way small, .cp-nofs > small { font-size: 12px; color: var(--muted); line-height: 1.6; }
+.cp-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.ng-t { color: var(--danger, #c0392b); }
+.cp-go { padding: 10px 18px 16px; display: grid; gap: 10px; }
+.cp-go:empty { display: none; }
+.cp-go-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 14px; }
+.cp-sum { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.cp-sum b { color: var(--fg); }
+.cp-run { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.cp-run-t { display: flex; align-items: center; gap: 10px; font-size: 13.5px; }
+.cp-run-t strong { margin-left: auto; font-size: 18px; color: var(--ok); }
+.cp-run .btn { justify-self: end; }
+.cp-cur { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-res { display: flex; gap: 10px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--ok); background: var(--ok-soft); }
+.cp-res.ng { border-color: var(--warn, #d68910); background: var(--warn-soft); }
+.cp-res > svg.i { width: 22px; height: 22px; flex: none; color: var(--ok); }
+.cp-res.ng > svg.i { color: var(--warn, #d68910); }
+.cp-res > div { display: grid; gap: 4px; min-width: 0; }
+.cp-res b { font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cp-res small { font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.cp-res ul { margin: 2px 0; padding-left: 18px; font-size: 12.5px; display: grid; gap: 2px; }
+.cp-res li span { font-weight: 700; margin-right: 8px; overflow-wrap: anywhere; }
+.cp-eject { display: flex; align-items: flex-start; gap: 6px; }
+.cp-eject svg.i { width: 14px; height: 14px; flex: none; margin-top: 3px; }
+@media (max-width: 760px) {
+  .cp-grid { grid-template-columns: minmax(0, 1fr); padding: 8px 14px 2px; }
+  .cp-arw { padding: 0; height: 22px; }
+  .cp-arw svg.i { transform: rotate(90deg); }
+  .cp-h { padding: 12px 14px 2px; }
+  .cp-go { padding: 8px 14px 14px; }
+  .cp-go-in { justify-content: stretch; }
+  .cp-go-in .btn { width: 100%; justify-content: center; }
+}
 @media (max-width: 760px) {
   .uzr { grid-template-columns: 24px minmax(0, 1fr) auto; }
   .uzr > .uzr-c { display: none; }
@@ -1623,6 +1702,8 @@ const ICONS = {
   logo: '<path d="M4 5h16v11H4z"/><path d="M9 20h6M12 16v4M8 10.5l2.5 2.5L16 8"/>'
 };
 Object.assign(ICONS, {
+  usb: '<path d="M9 2.5h6v5H9z"/><rect x="6.5" y="7.5" width="11" height="14" rx="2"/><path d="M12 12v5M10 14.5h4"/>',
+  arrow: '<path d="M4 12h15m0 0-5.5-5.5M19 12l-5.5 5.5"/>',
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
   sheet: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 12.5l2.5 2.5 4.5-5"/>',
   shield: '<path d="M12 3 4.5 6v5.5c0 4.5 3 8 7.5 9.5 4.5-1.5 7.5-5 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
@@ -1973,7 +2054,7 @@ const S = {
   mode: location.hash === "#admin" ? "admin" : "work",
   me: store.get("portal3.me", "u1"), menuOpen: false,
   up: { limits: null, loading: false, items: [] },
-  uz: { stack: [], busy: "", err: "", sel: new Set(), closed: new Set(), q: "", pw: "" },
+  uz: { stack: [], busy: "", err: "", sel: new Set(), closed: new Set(), q: "", pw: "", cp: { scope: "all", keep: true, sub: true, dup: "rename", wipe: false, dest: null, destName: "", prev: null, prevName: "", run: null, res: null, share: null, loaded: false } },
   ex: { data: null, err: "" },
   fl: { items: null, folders: [], totals: null, err: "", filter: "", cur: "", sel: new Set(), q: "", open: new Set(), anchor: "", batch: null },
   w: { view: "home", listMode: store.get("portal4.listMode", false), taskId: null, cat: null, ind: null, q: "", logId: null },
@@ -2627,7 +2708,7 @@ async function uzOpen(blob, name, nested) {
     if (!files.length) throw new Error("中身が空です");
     if (!nested) { S.uz.stack.forEach(x => x.arc.close && x.arc.close()); Z.stack = []; }
     Z.stack.push({ arc, name: uzBase(name), size: blob.size, pwOk: !arc.encrypted });
-    Z.sel = new Set(); Z.q = ""; Z.closed = new Set();
+    Z.sel = new Set(); Z.q = ""; Z.closed = new Set(); Object.assign(Z.cp, { scope: "all", run: null, res: null, share: null });
     const dirs = new Set(); files.forEach(f => { const p = f.path.split("/"); for (let i = 1; i < p.length; i++) dirs.add(p.slice(0, i).join("/")); });
     if (files.length > 300) dirs.forEach(d => { if (d.includes("/")) Z.closed.add(d); });   // 多いときは、2階層目から閉じておく
   } catch (e) { Z.err = (e && e.message) || "開けませんでした"; if (/import|module|fetch/i.test(Z.err)) Z.err = "解凍の部品を読み込めませんでした。通信できる状態で、もう一度開いてください"; }
@@ -2653,7 +2734,8 @@ function uzRowsHtml(node, depth, files) {
   let h = "";
   [...node.dirs.values()].sort(sortJa).forEach(d => {
     const open = !Z.closed.has(d.path), [c, sz] = uzSum(d);
-    h += `<div class="uzr dir" style="--d:${depth}"><span></span><button class="uzr-nm" type="button" data-act="uzTog" data-p="${esc(d.path)}"><span class="xt-tg ${open ? "open" : ""}">${ic("chev")}</span><span class="xr-ic">${ic("folder")}</span><b>${esc(d.name)}</b></button><span class="uzr-c num">${c}件</span><span class="uzr-c num">${fmtBytes(sz)}</span><span></span></div>`;
+    const di = uzDirIdx(files, d.path), dOn = di.length && di.every(i => Z.sel.has(i));
+    h += `<div class="uzr dir ${dOn ? "sel" : ""}" style="--d:${depth}"><input type="checkbox" class="xr-ck" data-act="uzCkDir" data-p="${esc(d.path)}" ${dOn ? "checked" : ""} aria-label="フォルダごと選択"><button class="uzr-nm" type="button" data-act="uzTog" data-p="${esc(d.path)}"><span class="xt-tg ${open ? "open" : ""}">${ic("chev")}</span><span class="xr-ic">${ic("folder")}</span><b>${esc(d.name)}</b></button><span class="uzr-c num">${c}件</span><span class="uzr-c num">${fmtBytes(sz)}</span><span></span></div>`;
     if (open) h += uzRowsHtml(d, depth + 1, files);
   });
   node.files.slice().sort((a, b) => uzBase(a.path).localeCompare(uzBase(b.path), "ja")).forEach(f => {
@@ -2690,8 +2772,9 @@ function uzListHtml() {
       <button class="btn sm ghost" type="button" data-act="uzClose">${ic("x")}閉じる</button>
     </div>
     ${cur.arc.encrypted && !cur.pwOk ? `<div class="uz-pw">${ic("shield")}<span><b>パスワード付きのファイルです。</b>取り出すには、パスワードを入力してください。</span><input class="inp" type="password" id="uzPw" placeholder="パスワード" autocomplete="off"><button class="btn sm primary" type="button" data-act="uzPwSet">設定</button></div>` : ""}
+    ${uzCpHtml()}
     <div class="uzc-bar">
-      <button class="btn sm primary" type="button" data-act="uzZipAll">${ic("dl")}すべてZIPで保存</button>
+      <button class="btn sm" type="button" data-act="uzZipAll">${ic("dl")}すべてZIPで保存</button>
       <button class="btn sm" type="button" data-act="uzSaveSel" ${nSel ? "" : "disabled"}>${ic("dl")}選んだファイルを保存${nSel ? `（${nSel}件）` : ""}</button>
       ${libOk ? `<button class="btn sm" type="button" data-act="uzToLib" title="解凍したファイルを、設定の「ファイル管理」にフォルダごと保存します">${ic("upload")}ファイル管理に保存</button>` : ""}
       <label class="xp-q">${ic("search")}<input id="uzQ" type="search" placeholder="中のファイル名で探す" value="${esc(Z.q)}" autocomplete="off"></label>
@@ -2702,8 +2785,9 @@ function uzListHtml() {
 }
 function uzHtml() {
   const Z = S.uz, cur = uzCur();
+  uzCpLoadPrev();
   const pf = isSrv() ? uzPortalFiles() : [];
-  return `<section class="hero"><div class="hero-in"><h1>FILE解凍</h1><p class="hero-sub">ZIP・LZH・RAR・7z・TAR・GZ・自己解凍 EXE を、この画面の中で開いて、中身を確認・保存できます。解凍ソフトが入っていないパソコンや、スマホでも使えます。ファイルはサーバーに送らず、この端末の中だけで処理します。</p></div></section>
+  return `<section class="hero"><div class="hero-in"><h1>FILE解凍</h1><p class="hero-sub">ZIP・LZH・RAR・7z・TAR・GZ・自己解凍 EXE を、この画面の中で開いて、中身を確認し、USB メモリやフォルダへコピーできます。解凍ソフトが入っていないパソコンや、スマホでも使えます。ファイルはサーバーに送らず、この端末の中だけで処理します。</p></div></section>
   <div class="home uz" id="uzBox">${uzBodyHtml(pf)}</div>`;
 }
 function uzBodyHtml(pf) {
@@ -2739,6 +2823,195 @@ async function uzZip(idx) {
     toast(`${idx.length}件のファイルを ZIP で保存しました`);
   } catch (e) { toast(e.message || "保存できませんでした"); }
   S.uz.busy = ""; paintUz();
+}
+/* ---- FILE解凍：中身を USB メモリやフォルダへコピーする ---- */
+const UZ_FS = typeof window.showDirectoryPicker === "function";
+const UZ_SHARE = (() => { try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.txt", { type: "text/plain" })] })); } catch { return false; } })();
+const uzDirIdx = (files, p) => { const out = []; files.forEach((f, i) => { if (f.path.startsWith(p + "/")) out.push(i); }); return out; };
+const UZ_FW = { "\\": "＼", ":": "：", "*": "＊", "?": "？", '"': "”", "<": "＜", ">": "＞", "|": "｜" };
+function uzFsName(n) {   // USB（FAT32・exFAT）やWindowsで使えない文字を、全角に置き換える
+  let s = String(n).replace(/[\\/:*?"<>|]/g, c => UZ_FW[c] || "＿").replace(/[\x00-\x1f]/g, "_").replace(/^\s+/, "").replace(/[\s.]+$/, "");
+  if (!s || s === "." || s === "..") s = "_";
+  if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i.test(s)) s = "_" + s;
+  if (s.length > 200) { const m = s.match(/(\.[^.]{1,10})$/); s = s.slice(0, 200 - (m ? m[1].length : 0)) + (m ? m[1] : ""); }
+  return s;
+}
+const uzCpSub = () => uzFsName(uzCur().name.replace(/\.[^.]+$/, "") || "解凍したファイル");
+function uzSelScope(had) { const Z = S.uz; if (!had && Z.sel.size) Z.cp.scope = "sel"; if (!Z.sel.size) Z.cp.scope = "all"; Z.cp.share = null; }
+function uzCpIdx() { const Z = S.uz, n = uzCur().arc.entries.filter(e => !e.dir).length; return Z.cp.scope === "sel" && Z.sel.size ? [...Z.sel].sort((a, b) => a - b) : [...Array(n).keys()]; }
+function uzIdb(mode, fn) {   // コピー先フォルダを覚えておく（次回は「前回の場所」で選べる）
+  return new Promise((ok, ng) => {
+    try {
+      const r = indexedDB.open("wbp-unpack", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("kv");
+      r.onerror = () => ng(r.error);
+      r.onsuccess = () => { const db = r.result, tx = db.transaction("kv", mode), q = fn(tx.objectStore("kv")); tx.oncomplete = () => { db.close(); ok(q && q.result); }; tx.onerror = () => { db.close(); ng(tx.error); }; };
+    } catch (e) { ng(e); }
+  });
+}
+async function uzCpLoadPrev() {
+  const C = S.uz.cp; if (C.loaded || !UZ_FS) return; C.loaded = true;
+  try { const h = await uzIdb("readonly", st => st.get("dest")); if (h && h.kind === "directory") { C.prev = h; C.prevName = h.name; paintUz(); } } catch {}
+}
+function uzCpErr(e) {
+  const n = e && e.name;
+  if (n === "QuotaExceededError") return "コピー先の空き容量が足りません";
+  if (n === "NotAllowedError" || n === "SecurityError") return "書き込みが許可されていません（読み取り専用の USB かもしれません）";
+  if (n === "NotFoundError") return "コピー先が見つかりません（USB が外れた可能性があります）";
+  if (n === "NoModificationAllowedError" || n === "InvalidModificationError") return "書き込めませんでした（ほかのアプリで使用中か、読み取り専用です）";
+  if (n === "TypeError") return "このファイル名は、コピー先で使えません";
+  return (e && e.message) || "コピーできませんでした";
+}
+async function uzExists(dh, name) { try { await dh.getFileHandle(name); return true; } catch (e) { return e && e.name === "TypeMismatchError"; } }
+async function uzFreeName(dh, name, used) {
+  const m = name.match(/^(.*?)(\.[^.]*)?$/), stem = m[1] || name, ext = m[2] || "";
+  for (let k = 2; k < 1000; k++) { const n = `${stem} (${k})${ext}`; if (!used.has(n.toLowerCase()) && !(await uzExists(dh, n))) return n; }
+  return `${stem} (${Date.now()})${ext}`;
+}
+function uzCpProg() {
+  const C = S.uz.cp, R = C.run, el = $("#uzCpGo"); if (!el || !R) { paintUz(); return; }
+  el.innerHTML = uzCpGoHtml();
+}
+function uzCpGoHtml() {
+  const Z = S.uz, C = Z.cp, cur = uzCur(), files = cur.arc.entries.filter(e => !e.dir), R = C.run;
+  if (R) {
+    const pct = R.total ? Math.min(100, Math.round(R.bytes / R.total * 100)) : Math.round(R.i / R.n * 100);
+    return `<div class="cp-run"><div class="cp-run-t"><span class="spin"></span><b>${R.cancel ? "中止しています…" : "コピーしています…"}</b><span class="num">${R.i} / ${R.n}件</span><strong class="num">${pct}%</strong></div>
+      <div class="bar"><span style="width:${pct}%"></span></div>
+      <small class="cp-cur">${esc(R.cur)}</small>
+      <button class="btn sm" type="button" data-act="uzCpStop" ${R.cancel ? "disabled" : ""}>中止</button></div>`;
+  }
+  const idx = uzCpIdx(), sz = idx.reduce((a, i) => a + files[i].size, 0);
+  const res = C.res ? `<div class="cp-res ${C.res.fail.length ? "ng" : "ok"}">${ic(C.res.fail.length ? "alert" : "check")}<div>
+      <b>${C.res.ok}件をコピーしました${C.res.ok ? `（${fmtBytes(C.res.bytes)}）` : ""}${C.res.stop ? `<span class="chip warn">${esc(C.res.stop)}</span>` : ""}</b>
+      <small>コピー先：${esc(C.res.dest)}${C.res.wiped ? `　・　コピー前に消したもの：${C.res.wiped.n}件${C.res.wiped.fail ? `（消せなかったもの ${C.res.wiped.fail}件）` : ""}` : ""}${C.res.skip ? `　・　同じ名前があったのでコピーしなかった：${C.res.skip}件` : ""}${C.res.ren ? `　・　名前を変えて保存：${C.res.ren}件` : ""}${C.res.fail.length ? `　・　<b class="ng-t">失敗：${C.res.fail.length}件</b>` : ""}</small>
+      ${C.res.fail.length ? `<ul>${C.res.fail.slice(0, 20).map(f => `<li><span>${esc(f.path)}</span>${esc(f.msg)}</li>`).join("")}${C.res.fail.length > 20 ? `<li>ほか ${C.res.fail.length - 20}件</li>` : ""}</ul>` : ""}
+      <small class="cp-eject">${ic("info")}USB を抜く前に、パソコンは「ハードウェアの安全な取り外し」、スマホは「取り出し（マウント解除）」をしてください。</small></div></div>` : "";
+  if (!UZ_FS) return res;
+  const to = C.dest ? `「${esc(C.destName)}${C.sub ? " / " + esc(uzCpSub()) : ""}」` : "";
+  return `${res}<div class="cp-go-in"><span class="cp-sum">${C.dest ? `${C.wipe ? `<b class="ng-t">「${esc(C.destName)}」の中身を消してから、</b>` : ""}<b class="num">${idx.length}件・${fmtBytes(sz)}</b> を ${to} へ` : "コピー先を選ぶと、コピーできます"}</span>
+    <button class="btn primary" type="button" data-act="uzCpRun" ${C.dest && idx.length ? "" : "disabled"}>${ic("copy")}コピー開始</button></div>`;
+}
+function uzCpHtml() {
+  const Z = S.uz, C = Z.cp, cur = uzCur(), files = cur.arc.entries.filter(e => !e.dir);
+  const szAll = files.reduce((a, f) => a + f.size, 0), nSel = Z.sel.size, szSel = [...Z.sel].reduce((a, i) => a + (files[i]?.size || 0), 0);
+  const scope = C.scope === "sel" && nSel ? "sel" : "all", busy = !!C.run;
+  const src = `<div class="cp-col">
+      <div class="cp-lab"><span class="cp-no">1</span>コピー元</div>
+      <div class="cp-box">
+        <label class="cp-r"><input type="radio" name="uzScope" value="all" ${scope === "all" ? "checked" : ""} ${busy ? "disabled" : ""}><span><b>すべてのファイル</b><small class="num">${files.length}件・${fmtBytes(szAll)}</small></span></label>
+        <label class="cp-r ${nSel ? "" : "off"}"><input type="radio" name="uzScope" value="sel" ${scope === "sel" ? "checked" : ""} ${nSel && !busy ? "" : "disabled"}><span><b>選んだファイルだけ</b><small class="num">${nSel ? `${nSel}件・${fmtBytes(szSel)}` : "下の一覧で ☑ を付けて選びます（フォルダごとも選べます）"}</small></span></label>
+        <label class="cp-ck"><input type="checkbox" id="uzKeep" ${C.keep ? "checked" : ""} ${busy ? "disabled" : ""}>フォルダ構成のままコピーする</label>
+      </div>
+    </div>`;
+  let dst;
+  if (UZ_FS) {
+    dst = `<div class="cp-col">
+      <div class="cp-lab"><span class="cp-no">2</span>コピー先</div>
+      <div class="cp-box">
+        ${C.dest ? `<div class="cp-dest">${ic("usb")}<span class="cp-dn"><b>${esc(C.destName)}</b><small>このフォルダにコピーします</small></span><button class="btn sm" type="button" data-act="uzCpPick" ${busy ? "disabled" : ""}>変更</button></div>`
+          : `<button class="cp-pick" type="button" data-act="uzCpPick">${ic("usb")}<span><b>コピー先のフォルダを選ぶ</b><small>USB メモリ・SD カード・パソコンのフォルダなど</small></span></button>
+             ${C.prev ? `<button class="btn sm" type="button" data-act="uzCpPrev">${ic("folder")}前回の場所「${esc(C.prevName)}」を使う</button>` : ""}`}
+        <label class="cp-ck"><input type="checkbox" id="uzSub" ${C.sub ? "checked" : ""} ${busy ? "disabled" : ""}>「${esc(uzCpSub())}」フォルダを作って、その中へ入れる</label>
+        <label class="cp-ck cp-wipe"><input type="checkbox" id="uzWipe" ${C.wipe ? "checked" : ""} ${busy ? "disabled" : ""}><span>コピーの前に、コピー先「${esc(C.destName || "選んだフォルダ")}」の中身を<b>すべて消す</b><small>開始前に、消えるファイルの数を表示して確認します</small></span></label>
+        <label class="cp-dup">同じ名前のファイルがあるとき<select id="uzDup" class="inp" ${busy ? "disabled" : ""}>${[["rename", "名前を変えて両方残す"], ["over", "上書きする"], ["skip", "コピーしない"]].map(([v, l]) => `<option value="${v}" ${C.dup === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+      </div>
+    </div>`;
+  } else {
+    const idx = uzCpIdx();
+    dst = `<div class="cp-col">
+      <div class="cp-lab"><span class="cp-no">2</span>コピー先</div>
+      <div class="cp-box cp-nofs">
+        <p><b>このブラウザでは、コピー先のフォルダを直接選べません。</b>次の方法で USB へ保存できます。</p>
+        ${UZ_SHARE ? `<div class="cp-way"><b>共有メニューから保存する</b><small>iPhone・iPad：共有メニューの「"ファイル"に保存」で、USB メモリを選びます。フォルダ構成はなくなり、ファイルだけが保存されます。</small>
+          ${C.share ? `<button class="btn sm primary" type="button" data-act="uzCpShare">${ic("upload")}共有メニューを開く（${C.share.files.length}件）</button>${C.share.ng ? `<small class="ng-t">${C.share.ng}件は、この端末では共有できない形式のため、含めていません。</small>` : ""}`
+            : `<button class="btn sm primary" type="button" data-act="uzCpPrep">${ic("copy")}${idx.length}件を準備する</button>`}</div>` : ""}
+        <div class="cp-way"><b>ダウンロードしてから移す</b><small>ダウンロードしたあと、スマホの「ファイル」アプリ（パソコンはエクスプローラー）で USB へ移します。</small>
+          <span class="cp-btns"><button class="btn sm" type="button" data-act="uzCpDl">${ic("dl")}1件ずつダウンロード</button><button class="btn sm" type="button" data-act="uzCpZip">${ic("dl")}ZIP でまとめて</button></span></div>
+        <small class="muted">パソコンの Chrome・Edge と、Android の Chrome（新しいバージョン）では、コピー先のフォルダ（USB）を直接選んでコピーできます。</small>
+      </div>
+    </div>`;
+  }
+  return `<div class="cp">
+    <div class="cp-h">${ic("usb")}<b>USB メモリ・フォルダへコピー</b><small>コピー元とコピー先を選んで、「コピー開始」を押します。</small></div>
+    <div class="cp-grid">${src}<span class="cp-arw">${ic("arrow")}</span>${dst}</div>
+    <div class="cp-go" id="uzCpGo">${uzCpGoHtml()}</div>
+  </div>`;
+}
+const UZ_SYS = /^(System Volume Information|\$RECYCLE\.BIN|\.Trashes|\.Spotlight-V100|\.fseventsd|LOST\.DIR|\.android_secure)$/i;
+async function uzCpCount(dh) {   // コピー先の中身を数える（消す前の確認用）
+  const r = { files: 0, dirs: 0, bytes: 0, names: [], top: [] };
+  const walk = async (h, d) => { for await (const [n, c] of h.entries()) { if (!d && UZ_SYS.test(n)) continue; if (!d) { r.top.push(n); if (r.names.length < 8) r.names.push(n + (c.kind === "directory" ? "/" : "")); } if (c.kind === "directory") { r.dirs++; await walk(c, d + 1); } else { r.files++; try { r.bytes += (await c.getFile()).size; } catch {} } } };
+  await walk(dh, 0); return r;
+}
+async function uzCpRun(wipeOk) {
+  const Z = S.uz, C = Z.cp, cur = uzCur(); if (!cur || C.run) return;
+  if (cur.arc.encrypted && !cur.pwOk) { toast("先にパスワードを入力してください"); $("#uzPw")?.focus(); return; }
+  const dest = C.dest; if (!dest) { toast("先にコピー先を選んでください"); return; }
+  try {
+    let p = await dest.queryPermission({ mode: "readwrite" });
+    if (p !== "granted") p = await dest.requestPermission({ mode: "readwrite" });
+    if (p !== "granted") { toast("コピー先へ書き込む許可がありません。コピー先を選び直してください"); return; }
+  } catch (e) { toast("コピー先が見つかりません。USB が接続されているか確認して、選び直してください"); C.dest = null; paintUz(); return; }
+  let wiped = null;
+  if (C.wipe) {
+    let cnt; try { cnt = await uzCpCount(dest); } catch (e) { toast(uzCpErr(e)); return; }
+    if (!wipeOk && cnt.top.length) {
+      S.uz.cp.wipeCnt = cnt;
+      S.layer = { type: "modal", title: `「${C.destName}」の中身を、すべて消しますか？`, text: "消したファイルは元に戻せません（ゴミ箱にも残りません）。必要なファイルがないか確認してください。",
+        body: `<div class="cp-wipe-m"><b class="num">ファイル ${cnt.files}件・フォルダ ${cnt.dirs}件（${fmtBytes(cnt.bytes)}）</b><ul>${cnt.names.map(n => `<li>${esc(n)}</li>`).join("")}${cnt.top.length > cnt.names.length ? `<li>ほか ${cnt.top.length - cnt.names.length}件</li>` : ""}</ul></div>`,
+        buttons: [{ label: "やめる", act: "mCancel" }, { label: "消さずにコピーする", act: "uzCpNoWipe" }, { label: "消してからコピーする", act: "uzCpWipeGo", cls: "danger solid" }] };
+      render(); return;
+    }
+    if (cnt.top.length) {
+      wiped = { n: 0, fail: 0 }; S.uz.busy = "コピー先の中身を消しています…"; paintUz();
+      for (const n of cnt.top) { try { await dest.removeEntry(n, { recursive: true }); wiped.n++; } catch { wiped.fail++; } }
+      S.uz.busy = "";
+    }
+  }
+  const files = cur.arc.entries.filter(e => !e.dir), idx = uzCpIdx();
+  const R = C.run = { i: 0, n: idx.length, bytes: 0, total: idx.reduce((a, i) => a + files[i].size, 0), cur: "", cancel: false };
+  const res = { ok: 0, skip: 0, ren: 0, bytes: 0, fail: [], stop: "", wiped, dest: C.destName + (C.sub ? " / " + uzCpSub() : "") };
+  C.res = null; paintUz();
+  const dirs = new Map(), used = new Map();
+  try {
+    dirs.set("", C.sub ? await dest.getDirectoryHandle(uzCpSub(), { create: true }) : dest);
+    const getDir = async parts => {
+      let key = "", h = dirs.get("");
+      for (const p of parts) { key += "/" + p; if (!dirs.has(key)) dirs.set(key, await h.getDirectoryHandle(p, { create: true })); h = dirs.get(key); }
+      return [h, key];
+    };
+    let streak = 0;
+    for (const i of idx) {
+      if (R.cancel) { res.stop = "途中で中止しました"; break; }
+      const f = files[i], parts = f.path.split("/").filter(Boolean).map(uzFsName);
+      let name = parts.pop() || "file";
+      R.cur = f.path; uzCpProg();
+      try {
+        const [dh, key] = await getDir(C.keep ? parts : []);
+        if (!used.has(key)) used.set(key, new Set());
+        const u = used.get(key), mine = u.has(name.toLowerCase()), ex = mine || await uzExists(dh, name);
+        if (ex && !mine && C.dup === "skip") { res.skip++; }
+        else {
+          if (ex && (mine || C.dup === "rename")) { name = await uzFreeName(dh, name, u); res.ren++; }
+          const blob = await f.read();
+          const fh = await dh.getFileHandle(name, { create: true });
+          const w = await fh.createWritable();
+          try { await w.write(blob); await w.close(); } catch (e) { try { await w.abort(); } catch {} throw e; }
+          const chk = await fh.getFile();
+          if (chk.size !== blob.size) throw new Error("書き込んだサイズが合いません（容量不足の可能性があります）");
+          u.add(name.toLowerCase()); res.ok++; res.bytes += blob.size;
+        }
+        streak = 0;
+      } catch (e) {
+        res.fail.push({ path: f.path, msg: uzCpErr(e) }); streak++;
+        if (["QuotaExceededError", "NotFoundError", "NotAllowedError", "SecurityError"].includes(e && e.name) || streak >= 5) { res.stop = "続けられないため、止めました"; R.i++; break; }
+      }
+      R.i++; R.bytes += f.size; uzCpProg();
+    }
+  } catch (e) { res.fail.push({ path: C.destName, msg: uzCpErr(e) }); res.stop = "コピー先に書き込めませんでした"; }
+  C.run = null; C.res = res; paintUz();
+  toast(res.fail.length ? `コピーが終わりました（失敗 ${res.fail.length}件）` : `${res.ok}件をコピーしました`);
 }
 function uzPreviewHtml() {
   const L = S.layer, n = L.name;
@@ -4735,8 +5008,63 @@ const ACT = {
   flRefresh: () => loadFileList(),
   /* FILE解凍 */
   uzTog: el => { const Z = S.uz, p = el.dataset.p; Z.closed.has(p) ? Z.closed.delete(p) : Z.closed.add(p); paintUz(); },
-  uzCk: (el, e) => { e.stopPropagation(); const Z = S.uz, i = +el.dataset.i; Z.sel.has(i) ? Z.sel.delete(i) : Z.sel.add(i); paintUz(); },
-  uzAll: () => { const Z = S.uz, n = uzCur().arc.entries.filter(e => !e.dir).length; Z.sel = Z.sel.size === n ? new Set() : new Set([...Array(n).keys()]); paintUz(); },
+  uzCk: (el, e) => { e.stopPropagation(); const Z = S.uz, i = +el.dataset.i, had = Z.sel.size; Z.sel.has(i) ? Z.sel.delete(i) : Z.sel.add(i); uzSelScope(had); paintUz(); },
+  uzCkDir: (el, e) => { e.stopPropagation(); const Z = S.uz, had = Z.sel.size, di = uzDirIdx(uzCur().arc.entries.filter(x => !x.dir), el.dataset.p), on = di.every(i => Z.sel.has(i)); di.forEach(i => on ? Z.sel.delete(i) : Z.sel.add(i)); uzSelScope(had); paintUz(); },
+  uzAll: () => { const Z = S.uz, had = Z.sel.size, n = uzCur().arc.entries.filter(e => !e.dir).length; Z.sel = Z.sel.size === n ? new Set() : new Set([...Array(n).keys()]); uzSelScope(had); paintUz(); },
+  uzCpPick: async () => {
+    const C = S.uz.cp; if (!UZ_FS || C.run) return;
+    try {
+      const o = { id: "wbp-copy", mode: "readwrite" }; if (C.dest || C.prev) o.startIn = C.dest || C.prev;
+      let h; try { h = await window.showDirectoryPicker(o); } catch (e) { if (e && e.name === "AbortError") return; if (o.startIn) { delete o.startIn; h = await window.showDirectoryPicker(o); } else throw e; }
+      C.dest = h; C.destName = h.name; C.prev = h; C.prevName = h.name; C.res = null; paintUz();
+      uzIdb("readwrite", st => st.put(h, "dest")).catch(() => {});
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+      toast(e && e.name === "SecurityError" || /system|システム/i.test(e && e.message || "") ? "このフォルダは選べません。USB の中に新しいフォルダを作って、そのフォルダを選んでください" : "コピー先を選べませんでした");
+    }
+  },
+  uzCpPrev: async () => {
+    const C = S.uz.cp, h = C.prev; if (!h) return;
+    try { const p = await h.requestPermission({ mode: "readwrite" }); if (p !== "granted") { toast("書き込みが許可されませんでした"); return; } for await (const _ of h.keys()) break; C.dest = h; C.destName = h.name; C.res = null; paintUz(); }
+    catch { C.prev = null; paintUz(); toast("前回の場所が見つかりません。USB が接続されているか確認して、選び直してください"); }
+  },
+  uzCpRun: () => uzCpRun(),
+  uzCpWipeGo: () => { S.layer = null; render(); uzCpRun(true); },
+  uzCpNoWipe: () => { S.layer = null; S.uz.cp.wipe = false; render(); uzCpRun(); },
+  uzCpStop: () => { if (S.uz.cp.run) { S.uz.cp.run.cancel = true; uzCpProg(); } },
+  uzCpPrep: async () => {
+    const Z = S.uz, C = Z.cp, cur = uzCur(); if (!cur) return;
+    if (cur.arc.encrypted && !cur.pwOk) { toast("先にパスワードを入力してください"); return; }
+    const files = cur.arc.entries.filter(e => !e.dir), idx = uzCpIdx();
+    if (idx.reduce((a, i) => a + files[i].size, 0) > 1024 * 1048576) { toast("一度に共有できるのは、合計 1GB までです。ファイルを選んで分けてください"); return; }
+    const out = []; let ng = 0;
+    try {
+      for (let k = 0; k < idx.length; k++) {
+        Z.busy = `ファイルを取り出しています…（${k + 1} / ${idx.length}）`; paintUz();
+        const f = files[idx[k]], file = new File([await f.read()], uzFsName(uzBase(f.path)), { type: "application/octet-stream" });
+        let ok = false; try { ok = navigator.canShare({ files: [file] }); } catch {}
+        ok ? out.push(file) : ng++;
+      }
+      C.share = out.length ? { files: out, ng } : null;
+      if (!out.length) toast("この端末では、共有メニューで扱えない形式です。ダウンロードしてから移してください");
+    } catch (e) { toast(e.message || "取り出せませんでした"); }
+    Z.busy = ""; paintUz();
+  },
+  uzCpShare: () => {
+    const C = S.uz.cp; if (!C.share) return;
+    navigator.share({ files: C.share.files }).then(() => { toast("共有メニューで保存しました"); C.share = null; paintUz(); })
+      .catch(e => { if (e && e.name !== "AbortError") toast("共有メニューを開けませんでした。ダウンロードしてから移してください"); });
+  },
+  uzCpDl: async () => {
+    const cur = uzCur(); if (!cur) return;
+    if (cur.arc.encrypted && !cur.pwOk) { toast("先にパスワードを入力してください"); return; }
+    const files = cur.arc.entries.filter(e => !e.dir), idx = uzCpIdx();
+    if (idx.length > 20 && !confirm(`${idx.length}件を1件ずつダウンロードします。よろしいですか？（多いときは「ZIP でまとめて」が便利です）`)) return;
+    try { for (let k = 0; k < idx.length; k++) { S.uz.busy = `ダウンロードしています…（${k + 1} / ${idx.length}）`; paintUz(); const f = files[idx[k]]; uzSaveBlob(await f.read(), uzFsName(uzBase(f.path))); await new Promise(r => setTimeout(r, 350)); } }
+    catch (e) { toast(e.message || "ダウンロードできませんでした"); }
+    S.uz.busy = ""; paintUz();
+  },
+  uzCpZip: () => uzZip(uzCpIdx()),
   uzClose: () => { S.uz.stack.forEach(x => x.arc.close && x.arc.close()); S.uz.stack = []; S.uz.err = ""; paintUz(); },
   uzUp: el => { const Z = S.uz, i = +el.dataset.i; Z.stack.slice(i + 1).forEach(x => x.arc.close && x.arc.close()); Z.stack = Z.stack.slice(0, i + 1); Z.sel = new Set(); Z.q = ""; paintUz(); },
   uzPwSet: async () => {
@@ -5045,6 +5373,11 @@ document.addEventListener("change", e => {
   const el = e.target;
   if (el.id === "fileIn") { addFiles(el.files); el.value = ""; return; }
   if (el.id === "manIn") { addManualFiles(el.files); el.value = ""; return; }
+  if (el.name === "uzScope") { S.uz.cp.scope = el.value; S.uz.cp.share = null; paintUz(); return; }
+  if (el.id === "uzKeep") { S.uz.cp.keep = el.checked; return; }
+  if (el.id === "uzSub") { S.uz.cp.sub = el.checked; paintUz(); return; }
+  if (el.id === "uzDup") { S.uz.cp.dup = el.value; return; }
+  if (el.id === "uzWipe") { S.uz.cp.wipe = el.checked; paintUz(); return; }
   if (el.id === "uzIn") { const f = el.files[0]; el.value = ""; if (f) uzOpen(f, f.name, false); return; }
   if (el.id === "flIn") { libUpload([...el.files].map(file => ({ file, dirs: [] })), S.fl.cur); el.value = ""; return; }
   if (el.id === "flInDir") { libUpload([...el.files].map(file => ({ file, dirs: (file.webkitRelativePath || "").split("/").slice(0, -1) })), S.fl.cur); el.value = ""; return; }
