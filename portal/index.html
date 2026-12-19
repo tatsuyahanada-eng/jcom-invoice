@@ -353,10 +353,20 @@ button.uzr-nm { cursor: pointer; }
 .cp-res > svg.i { width: 22px; height: 22px; flex: none; color: var(--ok); }
 .cp-res.ng > svg.i { color: var(--warn, #d68910); }
 .cp-res > div { display: grid; gap: 4px; min-width: 0; }
-.cp-res b { font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cp-res > div > b { font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .cp-res small { font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
 .cp-res ul { margin: 2px 0; padding-left: 18px; font-size: 12.5px; display: grid; gap: 2px; }
 .cp-res li span { font-weight: 700; margin-right: 8px; overflow-wrap: anywhere; }
+.cp-blk { display: grid; gap: 6px; margin: 4px 0; padding: 10px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.cp-blk > b { display: flex; align-items: center; gap: 6px; font-size: 13.5px; }
+.cp-blk > b svg.i { width: 16px; height: 16px; color: var(--accent); flex: none; }
+.cp-blk ol { margin: 0; padding-left: 20px; font-size: 13px; display: grid; gap: 3px; line-height: 1.6; }
+.cp-blk ol b { display: inline; font-size: inherit; }
+.cp-blk details { font-size: 12.5px; }
+.cp-blk summary { cursor: pointer; color: var(--accent); }
+.cp-blk details ul { max-height: 160px; overflow: auto; }
+.cp-risk { display: flex; align-items: flex-start; gap: 6px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+.cp-risk svg.i { width: 14px; height: 14px; flex: none; margin-top: 3px; }
 .cp-eject { display: flex; align-items: flex-start; gap: 6px; }
 .cp-eject svg.i { width: 14px; height: 14px; flex: none; margin-top: 3px; }
 @media (max-width: 760px) {
@@ -2859,9 +2869,14 @@ function uzCpErr(e) {
   if (n === "NotAllowedError" || n === "SecurityError") return "書き込みが許可されていません（読み取り専用の USB かもしれません）";
   if (n === "NotFoundError") return "コピー先が見つかりません（USB が外れた可能性があります）";
   if (n === "NoModificationAllowedError" || n === "InvalidModificationError") return "書き込めませんでした（ほかのアプリで使用中か、読み取り専用です）";
-  if (n === "TypeError") return "このファイル名は、コピー先で使えません";
+  if (uzBlocked(e)) return "ブラウザの安全機能で、直接は書き込めない種類のファイルです";
   return (e && e.message) || "コピーできませんでした";
 }
+/* Chrome・Edge は、EXE・DLL・LNK などのプログラム類を、ページから直接書き込むことを禁止している（ウイルス対策）。
+   止められたファイルは、まとめて ZIP にしてコピー先に置き、Windows の「すべて展開」で元の場所へ戻せるようにする */
+const UZ_RISKY = /\.(exe|dll|lnk|bat|cmd|com|scr|msi|msp|msc|ps1|psm1|vbs|vbe|js|jse|wsf|wsh|hta|jar|cpl|sys|drv|ocx|reg|inf|url|local|scf|pif|appx|msix|apk|dmg|pkg|sh|lib|chm)$/i;
+const uzBlocked = e => !!e && (e.name === "TypeError" || /safe ?browsing|blocked|dangerous|not allowed/i.test(e.message || ""));
+const uzDn = n => !n || /^[\\/]$|^[A-Za-z]:[\\/]?$/.test(n) ? `ドライブのいちばん上（${n || "\\"}）` : n;
 async function uzExists(dh, name) { try { await dh.getFileHandle(name); return true; } catch (e) { return e && e.name === "TypeMismatchError"; } }
 async function uzFreeName(dh, name, used) {
   const m = name.match(/^(.*?)(\.[^.]*)?$/), stem = m[1] || name, ext = m[2] || "";
@@ -2872,6 +2887,19 @@ function uzCpProg() {
   const C = S.uz.cp, R = C.run, el = $("#uzCpGo"); if (!el || !R) { paintUz(); return; }
   el.innerHTML = uzCpGoHtml();
 }
+function uzBlkHtml(b) {
+  const where = b.sub ? `「${esc(b.folder)}」フォルダと同じ場所` : `コピー先「${esc(b.folder)}」`;
+  return `<div class="cp-blk">
+    <b>${ic("shield")}EXE・DLL などの ${b.n}件は、ZIP にまとめて${b.saved ? "コピー先に置きました" : "あります"}</b>
+    <small>Chrome・Edge は、ウイルス対策のため、プログラム類のファイル（EXE・DLL・LNK など）を、ページから直接書き込むことを禁止しています。この制限は外せないため、まとめて ZIP にしました。</small>
+    ${b.saved ? `<ol>
+      <li>エクスプローラーで、${where}にある <b>「${esc(b.zname)}」</b> を右クリック →「すべて展開」</li>
+      <li>展開先が ${b.sub ? `「…\\${esc(b.folder)}」` : `「${esc(b.folder)}」そのもの`} になっていることを確認して（${b.sub ? "最初からそうなっています" : "末尾に付いているフォルダ名は消します"}）「展開」</li>
+      <li>元の場所に、残りのファイルが入ります。そのあと ZIP は消してかまいません。</li></ol>`
+      : `<span class="cp-btns"><button class="btn sm primary" type="button" data-act="uzCpBlkDl">${ic("dl")}「${esc(b.zname)}」をダウンロード（${fmtBytes(b.bytes)}）</button></span><small>コピー先に置けなかったため、ダウンロードしてください。ダウンロードした ZIP を右クリック →「すべて展開」で、展開先にコピー先のフォルダを選びます。</small>`}
+    <details><summary>まとめたファイル（${b.n}件）</summary><ul>${b.files.map(f => `<li>${esc(f)}</li>`).join("")}</ul></details>
+  </div>`;
+}
 function uzCpGoHtml() {
   const Z = S.uz, C = Z.cp, cur = uzCur(), files = cur.arc.entries.filter(e => !e.dir), R = C.run;
   if (R) {
@@ -2881,16 +2909,18 @@ function uzCpGoHtml() {
       <small class="cp-cur">${esc(R.cur)}</small>
       <button class="btn sm" type="button" data-act="uzCpStop" ${R.cancel ? "disabled" : ""}>中止</button></div>`;
   }
-  const idx = uzCpIdx(), sz = idx.reduce((a, i) => a + files[i].size, 0);
+  const idx = uzCpIdx(), sz = idx.reduce((a, i) => a + files[i].size, 0), nRisk = idx.filter(i => UZ_RISKY.test(files[i].path)).length;
   const res = C.res ? `<div class="cp-res ${C.res.fail.length ? "ng" : "ok"}">${ic(C.res.fail.length ? "alert" : "check")}<div>
       <b>${C.res.ok}件をコピーしました${C.res.ok ? `（${fmtBytes(C.res.bytes)}）` : ""}${C.res.stop ? `<span class="chip warn">${esc(C.res.stop)}</span>` : ""}</b>
       <small>コピー先：${esc(C.res.dest)}${C.res.wiped ? `　・　コピー前に消したもの：${C.res.wiped.n}件${C.res.wiped.fail ? `（消せなかったもの ${C.res.wiped.fail}件）` : ""}` : ""}${C.res.skip ? `　・　同じ名前があったのでコピーしなかった：${C.res.skip}件` : ""}${C.res.ren ? `　・　名前を変えて保存：${C.res.ren}件` : ""}${C.res.fail.length ? `　・　<b class="ng-t">失敗：${C.res.fail.length}件</b>` : ""}</small>
+      ${C.res.blk ? uzBlkHtml(C.res.blk) : ""}
       ${C.res.fail.length ? `<ul>${C.res.fail.slice(0, 20).map(f => `<li><span>${esc(f.path)}</span>${esc(f.msg)}</li>`).join("")}${C.res.fail.length > 20 ? `<li>ほか ${C.res.fail.length - 20}件</li>` : ""}</ul>` : ""}
       <small class="cp-eject">${ic("info")}USB を抜く前に、パソコンは「ハードウェアの安全な取り外し」、スマホは「取り出し（マウント解除）」をしてください。</small></div></div>` : "";
   if (!UZ_FS) return res;
-  const to = C.dest ? `「${esc(C.destName)}${C.sub ? " / " + esc(uzCpSub()) : ""}」` : "";
-  return `${res}<div class="cp-go-in"><span class="cp-sum">${C.dest ? `${C.wipe ? `<b class="ng-t">「${esc(C.destName)}」の中身を消してから、</b>` : ""}<b class="num">${idx.length}件・${fmtBytes(sz)}</b> を ${to} へ` : "コピー先を選ぶと、コピーできます"}</span>
-    <button class="btn primary" type="button" data-act="uzCpRun" ${C.dest && idx.length ? "" : "disabled"}>${ic("copy")}コピー開始</button></div>`;
+  const to = C.dest ? `「${esc(uzDn(C.destName))}${C.sub ? " / " + esc(uzCpSub()) : ""}」` : "";
+  return `${res}<div class="cp-go-in"><span class="cp-sum">${C.dest ? `${C.wipe ? `<b class="ng-t">「${esc(uzDn(C.destName))}」の中身を消してから、</b>` : ""}<b class="num">${idx.length}件・${fmtBytes(sz)}</b> を ${to} へ` : "コピー先を選ぶと、コピーできます"}</span>
+    <button class="btn primary" type="button" data-act="uzCpRun" ${C.dest && idx.length ? "" : "disabled"}>${ic("copy")}コピー開始</button></div>
+    ${nRisk && !C.res ? `<small class="cp-risk">${ic("info")}EXE・DLL などのプログラム類が ${nRisk}件あります。ブラウザの制限で直接書き込めないものは、自動で ZIP にまとめてコピー先に置きます（あとで「すべて展開」するだけで元の場所に戻ります）。</small>` : ""}`;
 }
 function uzCpHtml() {
   const Z = S.uz, C = Z.cp, cur = uzCur(), files = cur.arc.entries.filter(e => !e.dir);
@@ -2909,7 +2939,7 @@ function uzCpHtml() {
     dst = `<div class="cp-col">
       <div class="cp-lab"><span class="cp-no">2</span>コピー先</div>
       <div class="cp-box">
-        ${C.dest ? `<div class="cp-dest">${ic("usb")}<span class="cp-dn"><b>${esc(C.destName)}</b><small>このフォルダにコピーします</small></span><button class="btn sm" type="button" data-act="uzCpPick" ${busy ? "disabled" : ""}>変更</button></div>`
+        ${C.dest ? `<div class="cp-dest">${ic("usb")}<span class="cp-dn"><b>${esc(uzDn(C.destName))}</b><small>このフォルダにコピーします</small></span><button class="btn sm" type="button" data-act="uzCpPick" ${busy ? "disabled" : ""}>変更</button></div>`
           : `<button class="cp-pick" type="button" data-act="uzCpPick">${ic("usb")}<span><b>コピー先のフォルダを選ぶ</b><small>USB メモリ・SD カード・パソコンのフォルダなど</small></span></button>
              ${C.prev ? `<button class="btn sm" type="button" data-act="uzCpPrev">${ic("folder")}前回の場所「${esc(C.prevName)}」を使う</button>` : ""}`}
         <label class="cp-ck"><input type="checkbox" id="uzSub" ${C.sub ? "checked" : ""} ${busy ? "disabled" : ""}>「${esc(uzCpSub())}」フォルダを作って、その中へ入れる</label>
@@ -2971,7 +3001,8 @@ async function uzCpRun(wipeOk) {
   }
   const files = cur.arc.entries.filter(e => !e.dir), idx = uzCpIdx();
   const R = C.run = { i: 0, n: idx.length, bytes: 0, total: idx.reduce((a, i) => a + files[i].size, 0), cur: "", cancel: false };
-  const res = { ok: 0, skip: 0, ren: 0, bytes: 0, fail: [], stop: "", wiped, dest: C.destName + (C.sub ? " / " + uzCpSub() : "") };
+  const res = { ok: 0, skip: 0, ren: 0, bytes: 0, fail: [], stop: "", wiped, dest: uzDn(C.destName) + (C.sub ? " / " + uzCpSub() : ""), blk: null };
+  const blocked = []; C.blkZip = null;
   C.res = null; paintUz();
   const dirs = new Map(), used = new Map();
   try {
@@ -3004,14 +3035,35 @@ async function uzCpRun(wipeOk) {
         }
         streak = 0;
       } catch (e) {
-        res.fail.push({ path: f.path, msg: uzCpErr(e) }); streak++;
-        if (["QuotaExceededError", "NotFoundError", "NotAllowedError", "SecurityError"].includes(e && e.name) || streak >= 5) { res.stop = "続けられないため、止めました"; R.i++; break; }
+        if (uzBlocked(e)) {   // 途中で作られた空のファイルは消してから、あとで ZIP にまとめる
+          try { const [dh] = await getDir(C.keep ? parts : []); if (await uzExists(dh, name)) await dh.removeEntry(name); } catch {}
+          blocked.push({ f, rel: [...(C.keep ? parts : []), name].join("/") }); streak = 0;
+        } else {
+          res.fail.push({ path: f.path, msg: uzCpErr(e) }); streak++;
+          if (["QuotaExceededError", "NotFoundError", "NotAllowedError", "SecurityError"].includes(e && e.name) || streak >= 5) { res.stop = "続けられないため、止めました"; R.i++; break; }
+        }
       }
       R.i++; R.bytes += f.size; uzCpProg();
     }
-  } catch (e) { res.fail.push({ path: C.destName, msg: uzCpErr(e) }); res.stop = "コピー先に書き込めませんでした"; }
+    if (blocked.length && !R.cancel) {
+      R.cur = `直接書き込めなかった ${blocked.length}件を、ZIP にまとめています…`; uzCpProg();
+      const m = await uzMod(), list = [];
+      for (const b of blocked) list.push({ path: b.rel, blob: await b.f.read() });
+      const zip = await m.makeZip(list);
+      const zdir = C.sub ? dest : dirs.get(""), used0 = new Set();
+      let zname = C.sub ? uzCpSub() + ".zip" : "直接コピーできなかったファイル.zip";
+      if (await uzExists(zdir, zname)) zname = await uzFreeName(zdir, zname, used0);
+      const blk = res.blk = { n: blocked.length, files: blocked.map(b => b.rel), zname, saved: false, sub: C.sub, folder: C.sub ? uzCpSub() : uzDn(C.destName), bytes: zip.size };
+      try {
+        const fh = await zdir.getFileHandle(zname, { create: true }), w = await fh.createWritable();
+        try { await w.write(zip); await w.close(); } catch (e) { try { await w.abort(); } catch {} throw e; }
+        blk.saved = (await fh.getFile()).size === zip.size;
+      } catch { try { await zdir.removeEntry(zname); } catch {} }
+      if (!blk.saved) C.blkZip = zip;
+    }
+  } catch (e) { res.fail.push({ path: uzDn(C.destName), msg: uzCpErr(e) }); res.stop = "コピー先に書き込めませんでした"; }
   C.run = null; C.res = res; paintUz();
-  toast(res.fail.length ? `コピーが終わりました（失敗 ${res.fail.length}件）` : `${res.ok}件をコピーしました`);
+  toast(res.fail.length ? `コピーが終わりました（失敗 ${res.fail.length}件）` : res.blk ? `${res.ok}件をコピーしました。${res.blk.n}件は ZIP にまとめました` : `${res.ok}件をコピーしました`);
 }
 function uzPreviewHtml() {
   const L = S.layer, n = L.name;
@@ -5029,6 +5081,7 @@ const ACT = {
     catch { C.prev = null; paintUz(); toast("前回の場所が見つかりません。USB が接続されているか確認して、選び直してください"); }
   },
   uzCpRun: () => uzCpRun(),
+  uzCpBlkDl: () => { const C = S.uz.cp; if (C.blkZip && C.res?.blk) uzSaveBlob(C.blkZip, C.res.blk.zname); },
   uzCpWipeGo: () => { S.layer = null; render(); uzCpRun(true); },
   uzCpNoWipe: () => { S.layer = null; S.uz.cp.wipe = false; render(); uzCpRun(); },
   uzCpStop: () => { if (S.uz.cp.run) { S.uz.cp.run.cancel = true; uzCpProg(); } },
