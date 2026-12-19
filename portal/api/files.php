@@ -300,6 +300,33 @@ function route_file_list(): never
     json_out(['ok' => true, 'files' => $files, 'totals' => $tot, 'folders' => $folders]);
 }
 
+/** FILE解凍の「ポータルのファイルをコピー」用：ログインしている人がダウンロードできるファイルと、フォルダの一覧。
+ *  編集以上はファイル管理のすべて、閲覧のみは公開中の作業と作業記録に付いているファイルだけ */
+function route_file_browse(): never
+{
+    $u = require_login();
+    ensure_folders();
+    $dir = storage_sub('files');
+    $all = role_lv($u) >= 1;
+    $ok = [];
+    if (!$all) {
+        foreach (db()->query("SELECT body FROM tasks WHERE status = 'published'")->fetchAll() as $t) {
+            if (preg_match_all('/"fid":"([a-f0-9]{32})"/', (string)$t['body'], $m)) foreach ($m[1] as $fid) $ok[$fid] = true;
+        }
+        ensure_logs();
+        foreach (db()->query('SELECT DISTINCT file_id FROM work_log_files')->fetchAll() as $r) $ok[$r['file_id']] = true;
+    }
+    $files = [];
+    foreach (db()->query('SELECT id, orig_name, size, uploaded_at, folder_id FROM files ORDER BY orig_name LIMIT 5000')->fetchAll() as $r) {
+        if (!$all && !isset($ok[$r['id']])) continue;
+        if (!is_file($dir . '/' . $r['id'])) continue;
+        $files[] = ['fid' => $r['id'], 'name' => $r['orig_name'], 'size' => (int)$r['size'], 'at' => substr($r['uploaded_at'], 0, 16), 'folder' => (string)($r['folder_id'] ?? '')];
+    }
+    $folders = array_map(fn($f) => ['id' => $f['id'], 'parent' => $f['parent_id'], 'name' => $f['name']],
+        db()->query('SELECT id, parent_id, name FROM folders ORDER BY name')->fetchAll());
+    json_out(['ok' => true, 'files' => $files, 'folders' => $folders]);
+}
+
 /* ------------------------------------------------------------ フォルダ（ファイルの整理。Windows のエクスプローラーのような階層） */
 
 function ensure_folders(): void

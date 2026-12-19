@@ -371,6 +371,11 @@ button.uzr-nm { cursor: pointer; }
 .cp-left b { font-size: 13px; }
 .cp-left ul { margin: 0; padding-left: 18px; display: grid; gap: 2px; color: var(--muted); }
 .cp-left li span { font-weight: 700; color: var(--fg); margin-right: 8px; overflow-wrap: anywhere; }
+.uz-plib { display: grid; gap: 10px; padding: 14px 18px; }
+.uz-plib .uz-wipe-t > svg.i { color: var(--accent); }
+.uz-plib > .btn { justify-self: start; }
+.uzc-pic { width: 42px; height: 36px; border-radius: 8px; background: #fff; display: grid; place-items: center; color: #e0a106; }
+.uzc-pic svg.i { width: 24px; height: 24px; }
 .uz-wipe { display: grid; gap: 10px; padding: 14px 18px; }
 .uz-wipe-t { display: flex; gap: 10px; align-items: flex-start; }
 .uz-wipe-t > svg.i { width: 22px; height: 22px; color: var(--danger); flex: none; margin-top: 2px; }
@@ -2729,7 +2734,7 @@ async function uzOpen(blob, name, nested) {
     if (!files.length) throw new Error("中身が空です");
     if (!nested) { S.uz.stack.forEach(x => x.arc.close && x.arc.close()); Z.stack = []; }
     Z.stack.push({ arc, name: uzBase(name), size: blob.size, pwOk: !arc.encrypted });
-    Z.sel = new Set(); Z.q = ""; Z.closed = new Set(); Object.assign(Z.cp, { scope: "all", run: null, res: null, share: null });
+    Z.sel = new Set(); Z.q = ""; Z.closed = new Set(); Object.assign(Z.cp, { scope: "all", run: null, res: null, share: null, sub: true });
     const dirs = new Set(); files.forEach(f => { const p = f.path.split("/"); for (let i = 1; i < p.length; i++) dirs.add(p.slice(0, i).join("/")); });
     if (files.length > 300) dirs.forEach(d => { if (d.includes("/")) Z.closed.add(d); });   // 多いときは、2階層目から閉じておく
   } catch (e) { Z.err = (e && e.message) || "開けませんでした"; if (/import|module|fetch/i.test(Z.err)) Z.err = "解凍の部品を読み込めませんでした。通信できる状態で、もう一度開いてください"; }
@@ -2785,11 +2790,11 @@ function uzListHtml() {
   const files = all, shown = q ? all.filter(f => f.path.toLowerCase().includes(q)) : all;
   const tot = all.reduce((a, f) => a + f.size, 0), nSel = Z.sel.size;
   const crumbs = Z.stack.map((x, i) => i === Z.stack.length - 1 ? `<b>${esc(x.name)}</b>` : `<button type="button" class="link" data-act="uzUp" data-i="${i}">${esc(x.name)}</button>${ic("chev")}`).join("");
-  const libOk = isSrv() && can.admin();
+  const libOk = isSrv() && can.admin() && !cur.arc.portal;
   return `<section class="card uzc">
     <div class="uzc-h">
-      <span class="uzc-ic">${flFty(cur.name)}</span>
-      <div class="uzc-t"><div class="uzc-crumb">${crumbs}</div><small><span class="chip accent">${esc(cur.arc.format)}</span>　<span class="num">${all.length}ファイル・展開後 ${fmtBytes(tot)}</span>（元のファイル ${fmtBytes(cur.size)}）</small></div>
+      <span class="uzc-ic">${cur.arc.portal ? `<span class="uzc-pic">${ic("folder")}</span>` : flFty(cur.name)}</span>
+      <div class="uzc-t"><div class="uzc-crumb">${crumbs}</div><small><span class="chip accent">${esc(cur.arc.format)}</span>　${cur.arc.portal ? `<span class="num">${all.length}ファイル・${fmtBytes(tot)}</span>（ファイル管理のフォルダ構成のまま・解凍はしません）` : `<span class="num">${all.length}ファイル・展開後 ${fmtBytes(tot)}</span>（元のファイル ${fmtBytes(cur.size)}）`}</small></div>
       <button class="btn sm ghost" type="button" data-act="uzClose">${ic("x")}閉じる</button>
     </div>
     ${cur.arc.encrypted && !cur.pwOk ? `<div class="uz-pw">${ic("shield")}<span><b>パスワード付きのファイルです。</b>取り出すには、パスワードを入力してください。</span><input class="inp" type="password" id="uzPw" placeholder="パスワード" autocomplete="off"><button class="btn sm primary" type="button" data-act="uzPwSet">設定</button></div>` : ""}
@@ -2808,7 +2813,7 @@ function uzHtml() {
   const Z = S.uz, cur = uzCur();
   uzCpLoadPrev();
   const pf = isSrv() ? uzPortalFiles() : [];
-  return `<section class="hero"><div class="hero-in"><h1>FILE解凍</h1><p class="hero-sub">ZIP・LZH・RAR・7z・TAR・GZ・自己解凍 EXE を、この画面の中で開いて、中身を確認し、USB メモリやフォルダへコピーできます。解凍ソフトが入っていないパソコンや、スマホでも使えます。ファイルはサーバーに送らず、この端末の中だけで処理します。</p></div></section>
+  return `<section class="hero"><div class="hero-in"><h1>FILE解凍</h1><p class="hero-sub">ZIP・LZH・RAR・7z・TAR・GZ・自己解凍 EXE を、この画面の中で開いて、中身を確認し、USB メモリやフォルダへコピーできます。ポータルのファイル管理にあるファイルも、解凍せずにそのままコピーできます。解凍ソフトが入っていないパソコンや、スマホでも使えます。ファイルはサーバーに送らず、この端末の中だけで処理します。</p></div></section>
   <div class="home uz" id="uzBox">${uzBodyHtml(pf)}</div>`;
 }
 function uzBodyHtml(pf) {
@@ -2820,6 +2825,8 @@ function uzBodyHtml(pf) {
     <label class="card uz-drop ${cur ? "small" : ""}" for="uzIn" id="uzDrop">${ic("upload")}<b>${cur ? "別の圧縮ファイルを開く" : "圧縮ファイルをここにドラッグ＆ドロップ"}</b><span>${cur ? "ここにドロップするか、タップして選ぶ" : "または、タップ（クリック）してファイルを選ぶ"}</span>
       ${cur ? "" : `<small>対応：ZIP ・ LZH ・ RAR ・ 7z ・ TAR（.tar.gz / .tgz / .tar.bz2 / .tar.xz）・ GZ ・ CAB ・ 自己解凍 EXE（ZIP / LZH / 7z / RAR 形式のもの）</small>`}</label>
     <input type="file" id="uzIn" hidden>
+    ${isSrv() && !cur?.arc.portal ? `<section class="card uz-plib"><div class="uz-wipe-t">${ic("folder")}<span><b>WorkBase Portal のファイルをコピー</b><small>ファイル管理にあるファイルを、解凍せずにそのまま、フォルダ構成ごと USB メモリやフォルダへコピーします。EXE などもそのまま選べます。</small></span></div>
+      <button class="btn primary" type="button" data-act="uzPortalLib">${ic("folder")}ポータルのファイルを開く</button></section>` : ""}
     ${!cur && pf.length ? `<section class="card blk"><div class="blk-h"><h3>ポータルに登録されている圧縮ファイルから開く</h3><span class="chip right num">${pf.length}件</span><p>作業の設定データやマニュアルとして登録されている圧縮ファイルを、ダウンロードせずに、ここで中身を確認できます。</p></div>
       <div class="uz-pf">${pf.map(f => `<div class="uz-pfr">${flFty(f.name)}<span class="uzr-t"><b>${esc(f.label || f.name)}</b><small>${esc(f.name)}・${fmtBytes(f.size)}・${esc(f.task.title)}</small></span><button class="btn sm" type="button" data-act="uzPortal" data-fid="${esc(f.fid)}" data-name="${esc(f.name)}" data-size="${f.size}">${ic("zip")}中身を見る</button></div>`).join("")}</div></section>` : ""}
     ${UZ_FS ? `<section class="card uz-wipe"><div class="uz-wipe-t">${ic("usb")}<span><b>USB メモリの中身を消す</b><small>USB メモリ（またはフォルダ）を選んで、中のファイルとフォルダをすべて消します。消す前に、件数と名前を表示して確認します。</small></span></div>
@@ -5110,6 +5117,27 @@ const ACT = {
     catch { C.prev = null; paintUz(); toast("前回の場所が見つかりません。USB が接続されているか確認して、選び直してください"); }
   },
   uzCpRun: () => uzCpRun(),
+  uzPortalLib: async () => {
+    const Z = S.uz; Z.busy = "ポータルのファイル一覧を読み込んでいます…"; Z.err = ""; paintUz();
+    try {
+      const r = await api("files/browse");
+      const fo = new Map((r.folders || []).map(f => [f.id, f])), memo = new Map();
+      const fpath = id => { if (!id || !fo.has(id)) return ""; if (memo.has(id)) return memo.get(id); const seen = new Set(); let p = [], x = id; while (x && fo.has(x) && !seen.has(x)) { seen.add(x); p.unshift(uzFsName(fo.get(x).name)); x = fo.get(x).parent; } const v = p.join("/"); memo.set(id, v); return v; };
+      const entries = (r.files || []).map(f => {
+        const d = fpath(f.folder), at = f.at ? new Date(f.at.replace(" ", "T")) : null;
+        return { path: (d ? d + "/" : "") + uzFsName(f.name), dir: false, size: f.size, mtime: at, encrypted: false,
+          read: async () => { const res = await fetch("api/?r=files/" + encodeURIComponent(f.fid), { credentials: "same-origin" }); if (!res.ok) throw new Error(res.status === 401 ? "ログインの有効期限が切れました" : `「${f.name}」を読み込めませんでした`); return res.blob(); } };
+      });
+      if (!entries.length) throw new Error("コピーできるファイルがありません（閲覧のみの方は、公開中の作業に付いているファイルだけが対象です）");
+      Z.stack.forEach(x => x.arc.close && x.arc.close());
+      const tot = entries.reduce((a, e) => a + e.size, 0);
+      Z.stack = [{ arc: { format: "ポータル", entries, encrypted: false, portal: true }, name: "WorkBase Portal", size: tot, pwOk: true }];
+      Z.sel = new Set(); Z.q = ""; Z.closed = new Set();
+      Object.assign(Z.cp, { scope: "all", run: null, res: null, share: null, sub: false });
+      if (entries.length > 300) { const dirs = new Set(); entries.forEach(f => { const p = f.path.split("/"); for (let i = 2; i < p.length; i++) dirs.add(p.slice(0, i).join("/")); }); Z.closed = dirs; }
+    } catch (e) { Z.err = e.message || "読み込めませんでした"; }
+    Z.busy = ""; paintUz(); window.scrollTo(0, 0);
+  },
   uzWipePick: async () => {
     if (!UZ_FS) return;
     let h;
