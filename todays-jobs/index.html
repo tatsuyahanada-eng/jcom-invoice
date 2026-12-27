@@ -901,6 +901,7 @@
       <details><summary>写真（ファイル名つき）</summary>
         <ul>
           <li>詳細の「駐車場」の下で、写真のファイル名を入れて「写真を撮る」を押すと、カメラが開きます。撮った写真が、そのファイル名で保存されます。「ファイルを取り込む」では、スマホ内の画像（領収書など）を選んで、同じ名前の付け方で取り込めます。</li>
+          <li>Googleカレンダーの予定の本文に「作業指示」と、その下（または同じ行）に番号があると、その番号が写真のファイル名に最初から入ります（書き換えもできます）。注意事項・メモの欄は、駐車場の欄のすぐ上にあります。</li>
           <li>ファイル名は空でも構いません。そのときは「TJ_日付_時刻」という名前になります。同じ名前がすでにあるときは、自動で番号が付きます。</li>
           <li>保存先は、スマホの「ピクチャ」の中の「TodaysJobs」フォルダです（ギャラリーやファイルアプリで見られます）。撮った写真の名前は、その案件に記録されます。</li>
         </ul>
@@ -921,7 +922,7 @@
       </details>
       <details><summary>売上</summary>
         <ul>
-          <li>詳細の「売上（任意）」に、日当かスポットを選び、<b>税込み</b>の金額を入れます。入れなくても使えます。</li>
+          <li>詳細の「売上（任意）」（初めは閉じています。見出しをタップすると開きます）に、日当かスポットを選び、<b>税込み</b>の金額を入れます。入れなくても使えます。</li>
           <li>トップに、その日の合計（日当＋スポット）が出ます。「隠す」で金額を伏せられます。</li>
           <li>ETC料金（行き・帰り）と駐車場代も、詳細の「ETC」「駐車場」の欄に入れられます。売上のパネルに、その日の<b>ETC合計・駐車場代合計・立替合計</b>が出ます。</li>
           <li>月ごとの合計とCSV・PDFの出力は、設定の「売上管理（管理者）」から（ETCと駐車場代の月合計も出ます）。最初に管理パスワードを決めます（忘れると、売上の記録を消してリセットになります）。</li>
@@ -1540,12 +1541,19 @@
 
   // ETCの欄の開閉（既定は閉じる。詳細を開くたびに閉じた状態から。閉じていても見出しに使用状況を出す）
   let etcOpen = false;
+  let saleOpen = false; // 売上の欄も既定は閉じる（2026-12-27、ユーザー指示）
+  // 予定の本文の先頭付近にある「作業指示」の下（または同じ行）の数字を取り出す。写真のファイル名の初期値に使う
+  function workOrderNo(j) {
+    const t = normalizeText(htmlToText(j.description || ''));
+    const m = t.match(/作業指示(?:番号|No\.?)?\s*[:：]?\s*(?:\r?\n\s*)*([0-9][0-9\-]{2,})/);
+    return m ? m[1].replace(/-+$/, '') : '';
+  }
   function etcSummary(j) {
     const e = etcOf(j), u = [e.go === 'yes' ? '行' : '', e.back === 'yes' ? '帰' : ''].filter(Boolean).join('・');
     return u ? `<span class="ok">利用 ${u}</span>` : '<span class="muted">使わない</span>';
   }
   function openDetail(id) {
-    if (openId !== id) { rpOpenSel = null; etcOpen = false; }
+    if (openId !== id) { rpOpenSel = null; etcOpen = false; saleOpen = false; }
     openId = id;
     renderDetail();
     openSheet('#detailSheet');
@@ -1727,6 +1735,11 @@
       </div>
 
       <div class="card">
+        <h3>${icon('alert')}注意事項・メモ<span class="saved" data-saved="memo">保存しました</span></h3>
+        <textarea class="input" id="dMemo" rows="4" placeholder="例: 犬がいるのでインターホン前に連絡 / 養生必須 / 14時以降希望">${esc(j.memo)}</textarea>
+      </div>
+
+      <div class="card">
         <h3>${icon('car')}駐車場<span class="saved" data-saved="parking">保存しました</span></h3>
         <div class="seg c3" data-group="parking">
           ${Object.entries(PARKING).map(([k, v]) => `<button type="button" data-val="${k}" data-tone="${v.tone}" aria-pressed="${j.parking.status === k}">${v.label}</button>`).join('')}
@@ -1737,8 +1750,9 @@
         <input class="input fee-in" id="dParkFee" type="text" inputmode="numeric" placeholder="例: 600" value="${parkFeeOf(j) || ''}">
         <label class="fl" for="dPhotoName" style="margin-top:12px;">写真のファイル名（任意）</label>
         <div class="photo-row">
-          <input class="input" id="dPhotoName" type="text" placeholder="空欄なら TJ_日付_時刻" value="${esc(j.photoName || '')}" autocapitalize="off">
+          <input class="input" id="dPhotoName" type="text" placeholder="空欄なら TJ_日付_時刻" value="${esc(j.photoName || workOrderNo(j))}" autocapitalize="off">
         </div>
+        ${workOrderNo(j) ? `<p class="help" style="margin:4px 0 0;">予定の「作業指示」の番号（${esc(workOrderNo(j))}）を、ファイル名に入れています。</p>` : ''}
         <div class="photo-btns">
           <button class="btn sm" id="dPhotoBtn" type="button">${icon('camera')}写真を撮る</button>
           <button class="btn sm" id="dPhotoPick" type="button">${icon('image')}ファイルを取り込む</button>
@@ -1760,19 +1774,18 @@
         </div>` : ''}
       </div>
 
-      <div class="card">
-        <h3><span class="yen">¥</span>売上（任意）<span class="saved" data-saved="sales">保存しました</span></h3>
+      <div class="card rp-card${saleOpen ? ' open' : ''}" id="saleCard">
+        <button class="rp-toggle" type="button" data-sale-toggle="1" aria-expanded="${saleOpen}">
+          <span class="yen">¥</span><b>売上（任意）</b><span class="rp-sum">${saleOf(j) ? `<span class="ok">${SALE_KIND[saleKind(j)]} ${settings.hideSales ? '＊＊＊＊' : yen(saleOf(j))}</span>` : '<span class="muted">未入力</span>'}</span><span class="rp-chev">${icon('down')}</span>
+        </button>
+        ${saleOpen ? `<div class="rp-body"><span class="saved" data-saved="sales">保存しました</span>
         <div class="seg c2" data-group="saleKind">
           ${Object.entries(SALE_KIND).map(([k, l]) => `<button type="button" data-val="${k}" aria-pressed="${saleKind(j) === k}">${l}</button>`).join('')}
         </div>
         <label class="fl" for="dSale" style="margin-top:12px;">金額（円・税込み）</label>
         <input class="input sale-in" id="dSale" type="text" inputmode="numeric" placeholder="例: 15000" value="${saleOf(j) || ''}">
         <p class="help" id="dSaleCalc">${saleCalcText(j)}</p>
-      </div>
-
-      <div class="card">
-        <h3>${icon('alert')}注意事項・メモ<span class="saved" data-saved="memo">保存しました</span></h3>
-        <textarea class="input" id="dMemo" rows="4" placeholder="例: 犬がいるのでインターホン前に連絡 / 養生必須 / 14時以降希望">${esc(j.memo)}</textarea>
+        </div>` : ''}
       </div>
 
       <div class="card">
@@ -1817,8 +1830,8 @@
       j.sales = Object.assign({ kind: 'spot' }, j.sales, { amount: n > 0 ? n : null });
       saveDay(); render(); flash('sales'); $('#dSaleCalc').textContent = saleCalcText(j);
     }, 350);
-    saleIn.addEventListener('input', saveSale);
-    saleIn.addEventListener('change', () => { const n = parseInt(String(saleIn.value).normalize('NFKC').replace(/[^0-9]/g, ''), 10); j.sales = Object.assign({ kind: 'spot' }, j.sales, { amount: n > 0 ? n : null }); saveDay(); render(); });
+    if (saleIn) saleIn.addEventListener('input', saveSale);
+    if (saleIn) saleIn.addEventListener('change', () => { const n = parseInt(String(saleIn.value).normalize('NFKC').replace(/[^0-9]/g, ''), 10); j.sales = Object.assign({ kind: 'spot' }, j.sales, { amount: n > 0 ? n : null }); saveDay(); render(); });
     const parkNote = $('#dParkNote'), memo = $('#dMemo');
     const flash = (k) => { const el = $(`[data-saved="${k}"]`); if (!el) return; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 1200); };
     const saveParkNote = debounce(() => { j.parking.note = parkNote.value; saveDay(); render(); flash('parking'); $('#phoneChips').innerHTML = phoneChipsHtml(j); }, 400);
@@ -1856,6 +1869,7 @@
   });
   $('#dBody').addEventListener('click', async (e) => {
     const j = findJob(openId); if (!j) return;
+    if (e.target.closest('[data-sale-toggle]')) { saleOpen = !saleOpen; renderDetail(); return; }
     if (e.target.closest('[data-etc-toggle]')) { etcOpen = !etcOpen; renderDetail(); return; }
     if (e.target.closest('[data-rp-toggle]')) { rpOpenSel = !rpIsOpen(j); renderDetail(); return; }
     const segBtn = e.target.closest('.seg button');
