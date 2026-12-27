@@ -33,9 +33,17 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
+      # 依存ライブラリの取得で Maven Central が一時的に 429（Too Many Requests）を返すことがあるため、
+      # 失敗したら少し待って最大3回までやり直す（コンパイルエラーなら3回とも失敗して止まる）
       - name: Build release APK
         working-directory: todays-jobs/android
-        run: gradle --no-daemon assembleRelease
+        run: |
+          for i in 1 2 3; do
+            gradle --no-daemon assembleRelease && exit 0
+            echo "Build failed (attempt $i). Retrying in $((i * 30))s..."
+            sleep $((i * 30))
+          done
+          exit 1
 
       - name: Name the APK
         run: |
